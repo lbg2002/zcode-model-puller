@@ -1,23 +1,23 @@
-# ✨ ZCode Enhancer · 中式美学主题工坊与模型增强工具 (v2.0)
+# ✨ ZCode Enhancer · 瓷釉主题工坊、会话遥测与模型增强工具 (v3.0)
 
 [![CI](https://github.com/lbg2002/zcode-model-puller/actions/workflows/ci.yml/badge.svg)](https://github.com/lbg2002/zcode-model-puller/actions/workflows/ci.yml) ![MIT](https://img.shields.io/badge/License-MIT-blue) ![Linux](https://img.shields.io/badge/Linux-Ubuntu%20.deb-informational)
 
-> **ZCode Enhancer** 是面向 [ZCode](https://zcode.z.ai) 的第三方增强插件集，集成了**东方雅韵中式主题工坊（v2.0）**与**增强版自定义模型拉取器**。它支持十款纯正传统中国色主题、六幅原创中式白描意境线条画、回纹博古角花边框、自定义主题收藏与 JSON 分享，并为 OpenAI 兼容供应商提供一键拉取 `/models`、按模型家族筛选、批量复制与同步清理功能。本仓库源自 [HHQ-666/zcode-model-puller](https://github.com/HHQ-666/zcode-model-puller) 的深度扩展 Fork，支持 Linux `.deb` 一键安装、SHA-256 版本化备份及可选的 systemd 自动维护；不是 ZCode 官方项目。
+> **ZCode Enhancer** 是面向 [ZCode](https://zcode.z.ai) 的第三方增强插件集，集成了**会话 Token 实时遥测栏**、移植自 [`dsh-glaze-theme`](https://github.com/lbg2002/dsh-glaze-theme) 的**瓷釉东方美学主题系统（v3.0）**与**增强版自定义模型拉取器**。支持在对话输入区下方实时显示 **Token 生成速度（`tok/s`）、提示词缓存命中率（`%`）、累计总用量、上下文占比与点击详情弹窗**；内置 **6 套东方意境全案预设 + 16 套 OKLCH 莫兰迪瓷釉色板 + 10 套经典白描主题**；并为 OpenAI 兼容供应商提供一键拉取 `/models`、多级推理配置与同步清理功能。本仓库源自 [HHQ-666/zcode-model-puller](https://github.com/HHQ-666/zcode-model-puller) 的深度扩展 Fork，支持 Linux `.deb` 一键安装、SHA-256 版本化备份及可选的 systemd 自动维护；不是 ZCode 官方项目。
 
 **项目展示名：** ZCode Enhancer（原项目 ZCode Model Puller）。为保留 Fork 关系、已有安装路径和 systemd 服务兼容性，当前 GitHub 仓库 URL 仍为 `lbg2002/zcode-model-puller`，旧脚本与服务名保持不变。
 
-**中文文档：** [中式主题工坊指南](THEME.md) · [Linux 完整指南](LINUX.md) · [变更记录](CHANGELOG.md) · [安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
+**中文文档：** [主题工坊指南](THEME.md) · [Linux 完整指南](LINUX.md) · [变更记录](CHANGELOG.md) · [安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
 
 ## 功能概览
 
 | 功能模块 | 核心亮点 | 当前状态 |
 | --- | --- | --- |
-| **十款全中式古典主题预设** | 墨韵寒香、千里江山、紫禁朱墙、敦煌飞天、江南烟雨、松烟沉香、青花瓷影、宣纸书卷、汝窑天青、玉露茗茶（6 深 4 浅） | 已内置并支持旧版预设自动迁移 |
-| **中式白描线条画 & 古典纹样** | 远山云水、寒梅修竹、祥云瑞鹤、轩窗回纹、曲水荷风、松风琴韵 6 幅动态着色 SVG 白描画 + 3 档笔墨浓淡 + 回纹博古角花 / 宋式双阑框线 + 4 套本机字体 | 零网络请求，主界面与侧栏同步渲染 |
-| **全窗口与左侧边栏深度适配** | 覆盖 `--color-background-win-alt` 与顶层窗口框架，自动同步深浅类名，彻底修复左侧栏背景残留黑底、文字看不清及开关/下拉框失配问题 | 已针对 ZCode 真实 DOM/CSS 架构修复 |
-| **主题收藏槽位与 JSON 导入导出** | 支持最多 6 个自定义珍藏槽位、一键导出/导入主题 JSON 配置、全局快捷键 `Alt+Shift+T` 呼出 | 适合直接发布与社区分享 |
-| **增强版自动拉取模型 (v2.0)** | 自动跟随中式主题配色；新增 GLM/DeepSeek/Qwen/Claude/GPT/Gemini 家族筛选芯片、反选、选当前筛选、复制 ID、可选同步移除未勾选旧模型 | Ubuntu / macOS 均可用 |
-| **Linux `.deb` 安全安装与自动维护** | 支持 `/opt/ZCode/resources/app.asar` 暂存构建、SHA-256 备份还原，以及可选的 `zcode-puller` 低权限账号 systemd 定时维护 | 已通过 28 项 Python + 14 项 Node 测试 |
+| **会话 Token 实时遥测栏 (v3.0)** | 对话框底部实时展示 `轮次/步数 · tok/s（对齐 DSH 纯解码公式）· 总 token · 缓存命中率% · 上下文%`，弹窗拆解 `TTFT / 纯解码 / 模型耗时 / 工具耗时` 与每步明细（0% 空闲轮询，TTFT 日志增量缓存，只读 `db.sqlite`、`rollout/*.jsonl` 与 `log/zcode-*.jsonl`） | 已内置并支持独立开关 |
+| **瓷釉东方美学系统 (`dsh-glaze-theme`)** | 完整移植 6 套东方意境全案（兰亭水墨、千里江山、敦煌飞天、紫禁丹宸、江南听竹、宋韵汝窑）与 16 套 OKLCH 莫兰迪瓷釉色板（均支持深/浅双模式），0% 空载显卡消耗 | 已集成并适配 ZCode DOM |
+| **深度 UI 器物意境定制** | 支持左侧栏「分明书案 / 沉檀深栏 / 无界通透（大连屏贯通）」、5 种全景静态国风底纹、4 种输入框造型与不透明度滑块、3 种发送键与用户气泡造型、思考过程「批/简」样式与楷体手批 | 支持 4-Tab 工坊实时预览 |
+| **经典十雅主题 & 白描线条画** | 保留墨韵寒香等 10 套经典全中式配色、6 幅动态着色 SVG 白描画、回纹博古角花 / 宋式双阑框线、6 个珍藏槽位与 JSON 导入导出，快捷键 `Alt+Shift+T` | 完全向后兼容 |
+| **模型拉取 & 多级推理深度配置 (v2.1)** | 自动跟随当前主题配色；一键拉取 `/models`、支持家族筛选、同步清理；新增 **🧠 推理分级**，支持 ChatGPT 风格 `none / low / medium / high / xhigh` 等预设与自定义档位，自动规避 ZCode 智能/手动规则冲突 | Ubuntu / macOS 均可用 |
+| **Linux `.deb` 安全安装与自动维护** | 支持 `/opt/ZCode/resources/app.asar` 暂存构建、SHA-256 备份还原，以及可选的 `zcode-puller` 低权限账号 systemd 定时维护 | 已通过 Python + Node 完整测试 |
 
 自动维护器 **不会**自行更新此 GitHub 仓库代码，也不会自动重启 ZCode。修改了客户端资源后，请完全退出并重新启动 ZCode 查看效果。
 
@@ -113,8 +113,8 @@ bash install-auto-linux.sh restore
 ## 开发与测试
 
 ```bash
-node --check zcode-theme-manager.js && node --check zcode-model-puller.js
-node --test tests/test_theme_manager.cjs
+node --check zcode-theme-manager.js && node --check zcode-token-stats.js && node --check zcode-model-puller.js
+node --test tests/test_theme_manager.cjs tests/test_token_stats.cjs
 python3 -m unittest discover -s tests -v
 python3 -m py_compile inject_tool.py linux_installer.py auto_maintain.py auto_builder.py
 bash -n install-linux.sh install-auto-linux.sh install.sh uninstall.sh

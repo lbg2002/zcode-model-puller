@@ -322,3 +322,80 @@ test('CSS covers Linux window frame (--color-background-win-alt), sidebar muted 
   assert.match(SOURCE, /zpt-primary/);
   assert.match(SOURCE, /zpt-preview-code/);
 });
+
+test('ships all 16 dsh-glaze-theme OKLCH palettes and 6 Oriental master presets in light & dark modes', () => {
+  const api = fixture();
+  const glazeKeys = Object.keys(api.GLAZE_PALETTES);
+  assert.equal(glazeKeys.length, 16);
+  const masterKeys = Object.keys(api.GLAZE_MASTER_PRESETS);
+  assert.deepEqual(masterKeys, ['lanting', 'qianli', 'dunhuang', 'zijin', 'tingzhu', 'ruyao']);
+
+  for (const variant of glazeKeys) {
+    for (const mode of ['dark', 'light']) {
+      const colors = api.glazeColorsFor(variant, mode);
+      for (const k of api.COLOR_KEYS) {
+        assert.match(colors[k], /^#[0-9A-F]{6}$/, `${variant}/${mode}/${k} is valid hex`);
+      }
+      const theme = api.makeGlazeTheme(variant, mode);
+      const parsed = api.valid(theme);
+      assert.ok(parsed, `${variant}/${mode} validates cleanly`);
+      assert.equal(parsed.engine, 'glaze');
+      assert.equal(parsed.glazeVariant, variant);
+      assert.equal(parsed.glazeMode, mode);
+    }
+  }
+
+  const qianliLight = api.makeGlazeTheme('qianli', 'light', 'qianli');
+  api.applyTheme(qianliLight);
+  assert.equal(api.attrs.get('data-zpt-engine'), 'glaze');
+  assert.equal(api.attrs.get('data-zpt-glaze-variant'), 'qianli');
+  assert.equal(api.attrs.get('data-zpt-theme-mode'), 'light');
+  assert.equal(api.attrs.get('data-zpt-sidebar-tone'), 'seamless');
+  assert.equal(api.attrs.get('data-zpt-canvas-pattern'), 'landscape');
+  assert.equal(api.attrs.get('data-zpt-composer-style'), 'xuan-scroll');
+  assert.equal(api.attrs.get('data-zpt-thinking-style'), 'bamboo-slip');
+  assert.equal(api.attrs.get('data-zpt-thinking-kaiti'), 'true');
+  assert.equal(api.persist(qianliLight), true);
+  const reloaded = fixture({ 'zcode-puller-theme-v1': api.storage.get('zcode-puller-theme-v1') });
+  assert.match(reloaded.themeSummary(), /瓷釉·千里（千里江山）/);
+
+  api.applyTheme(null);
+  assert.equal(api.attrs.has('data-zpt-engine'), false);
+  assert.equal(api.attrs.has('data-zpt-sidebar-tone'), false);
+  assert.equal(api.props.size, 0);
+});
+
+test('strictly rejects invalid Glaze extensions in valid()', () => {
+  const api = fixture();
+  const base = api.makeGlazeTheme('lanting', 'dark', 'lanting');
+  assert.ok(api.valid(base));
+
+  for (const [field, badValue] of [
+    ['engine', 'bad-engine'],
+    ['glazeVariant', 'unknown-variant'],
+    ['glazeMode', 'sepia'],
+    ['glazeMaster', 'evil-master'],
+    ['sidebarTone', 'transparent;background:url(x)'],
+    ['canvasPattern', '<script>'],
+    ['surfaceMode', 'blur-forever'],
+    ['composerStyle', 'bad-style'],
+    ['composerOpacity', 10],
+    ['composerOpacity', 120],
+    ['sendButtonStyle', 'triangle'],
+    ['bubbleStyle', 'neon'],
+    ['thinkingStyle', 'broken'],
+    ['thinkingKaiti', 'yes'],
+    ['brandName', '<img src=x onerror=alert(1)>'],
+  ]) {
+    const mutated = { ...base, [field]: badValue };
+    assert.equal(api.valid(mutated), null, `${field}=${badValue} must be rejected`);
+  }
+});
+
+test('seamless wide-screen CSS unifies sidebar and conversation frame without dividers or frosted seams', () => {
+  assert.match(SOURCE, /section\[data-workspace-conversation-frame="true"\]/);
+  assert.match(SOURCE, /\[data-sidebar-divider-extension="true"\]/);
+  assert.match(SOURCE, /\[data-testid="resizable-handle"\]/);
+  assert.match(SOURCE, /:not\(\[data-zpt-sidebar-tone="seamless"\]\)/);
+  assert.match(SOURCE, /\[data-workspace-shell="true"\] #content/);
+});

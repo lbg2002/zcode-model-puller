@@ -13,7 +13,7 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
-def fake_asar(path, injected=False, omit=None, themed=False):
+def fake_asar(path, injected=False, omit=None, themed=False, stats=False):
     tree = {"files": {"out": {"files": {
         "main": {"files": {"index.js": {"size": 10}}},
         "preload": {"files": {"index.cjs": {"size": 10}}},
@@ -23,6 +23,8 @@ def fake_asar(path, injected=False, omit=None, themed=False):
         tree["files"]["out"]["files"]["renderer"]["files"]["zcode-model-puller.js"] = {"size": 10}
     if themed:
         tree["files"]["out"]["files"]["renderer"]["files"]["zcode-theme-manager.js"] = {"size": 10}
+    if stats:
+        tree["files"]["out"]["files"]["renderer"]["files"]["zcode-token-stats.js"] = {"size": 10}
     if omit:
         tree["files"]["out"]["files"][omit[0]]["files"].pop(omit[1])
     raw = json.dumps(tree).encode("utf-8")
@@ -62,16 +64,26 @@ class LinuxInstallerTests(unittest.TestCase):
         fake_asar(p, injected=True)
         self.assertTrue(mod.injected(p))
         self.assertFalse(mod.theme_installed(p))
-        fake_asar(p, injected=True, themed=True)
+        self.assertFalse(mod.stats_installed(p))
+        fake_asar(p, injected=True, themed=True, stats=True)
         self.assertTrue(mod.theme_installed(p))
+        self.assertTrue(mod.stats_installed(p))
 
-    def test_archived_theme_fingerprint_detects_code_changes(self):
-        expected = self.root / "theme.js"
-        expected.write_text("console.log('theme v1');", encoding='utf-8')
+    def test_archived_theme_and_stats_fingerprint_detects_code_changes(self):
+        expected_puller = self.root / "puller.js"
+        expected_puller.write_text("console.log('puller v1');", encoding='utf-8')
+        expected_theme = self.root / "theme.js"
+        expected_theme.write_text("console.log('theme v1');", encoding='utf-8')
+        expected_stats = self.root / "stats.js"
+        expected_stats.write_text("console.log('stats v1');", encoding='utf-8')
         packed = self.root / 'real-style.asar'
-        contents = expected.read_bytes()
+        p_bytes = expected_puller.read_bytes()
+        t_bytes = expected_theme.read_bytes()
+        s_bytes = expected_stats.read_bytes()
         tree = {"files": {"out": {"files": {"renderer": {"files": {
-            "zcode-theme-manager.js": {"size": len(contents), "offset": "0"}
+            "zcode-model-puller.js": {"size": len(p_bytes), "offset": "0"},
+            "zcode-theme-manager.js": {"size": len(t_bytes), "offset": str(len(p_bytes))},
+            "zcode-token-stats.js": {"size": len(s_bytes), "offset": str(len(p_bytes) + len(t_bytes))},
         }}}}}}
         payload = json.dumps(tree).encode('utf-8')
         # Real ASAR archives start with a size Pickle (8 bytes) followed by
@@ -80,10 +92,16 @@ class LinuxInstallerTests(unittest.TestCase):
         header_body = len(payload).to_bytes(4, 'little') + payload + b'\0' * padding
         header_pickle = len(header_body).to_bytes(4, 'little') + header_body
         size_pickle = (4).to_bytes(4, 'little') + len(header_pickle).to_bytes(4, 'little')
-        packed.write_bytes(size_pickle + header_pickle + contents)
-        self.assertTrue(mod.theme_up_to_date(packed, expected))
-        expected.write_text("console.log('theme v2');", encoding='utf-8')
-        self.assertFalse(mod.theme_up_to_date(packed, expected))
+        packed.write_bytes(size_pickle + header_pickle + p_bytes + t_bytes + s_bytes)
+        self.assertTrue(mod.puller_up_to_date(packed, expected_puller))
+        self.assertTrue(mod.theme_up_to_date(packed, expected_theme))
+        self.assertTrue(mod.stats_up_to_date(packed, expected_stats))
+        expected_puller.write_text("console.log('puller v2');", encoding='utf-8')
+        expected_theme.write_text("console.log('theme v2');", encoding='utf-8')
+        expected_stats.write_text("console.log('stats v2');", encoding='utf-8')
+        self.assertFalse(mod.puller_up_to_date(packed, expected_puller))
+        self.assertFalse(mod.theme_up_to_date(packed, expected_theme))
+        self.assertFalse(mod.stats_up_to_date(packed, expected_stats))
 
     def test_reject_wrong_archive_shape(self):
         p = self.root / "app.asar"

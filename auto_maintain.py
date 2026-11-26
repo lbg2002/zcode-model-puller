@@ -28,7 +28,7 @@ UNIT_DIR = Path('/etc/systemd/system')
 SERVICE = 'zcode-model-puller-auto.service'
 TIMER = 'zcode-model-puller-auto.timer'
 SERVICE_USER = 'zcode-puller'
-SOURCE_FILES = ('auto_maintain.py', 'auto_builder.py', 'linux_installer.py', 'inject_tool.py', 'zcode-model-puller.js', 'zcode-theme-manager.js')
+SOURCE_FILES = ('auto_maintain.py', 'auto_builder.py', 'linux_installer.py', 'inject_tool.py', 'zcode-model-puller.js', 'zcode-theme-manager.js', 'zcode-token-stats.js')
 
 
 def say(message):
@@ -136,11 +136,11 @@ def backup_pristine(resources: Path, hash_before: str):
 
 def publish_built(resources: Path, stage: Path, hash_before: str):
     """Publish validated build using fixed resource names, ASAR last."""
-    from linux_installer import injected, theme_up_to_date
+    from linux_installer import injected, puller_up_to_date, theme_up_to_date, stats_up_to_date
     fresh = stage / 'ZCode/resources/app.asar'
     fresh_native = stage / 'ZCode/resources/app.asar.unpacked'
-    if not injected(fresh) or not theme_up_to_date(fresh):
-        raise RuntimeError('Refusing to publish ASAR without model puller and theme manager')
+    if not injected(fresh) or not puller_up_to_date(fresh) or not theme_up_to_date(fresh) or not stats_up_to_date(fresh):
+        raise RuntimeError('Refusing to publish ASAR without current model puller, theme manager, and token stats')
     fresh_hash = digest(fresh)
     if fresh_hash == hash_before:
         raise RuntimeError('Build did not change ASAR')
@@ -287,7 +287,7 @@ def worker_env(home: Path, node_bin: str = ""):
 
 
 def run_once(config: dict):
-    from linux_installer import injected, theme_up_to_date
+    from linux_installer import injected, puller_up_to_date, theme_up_to_date, stats_up_to_date
     app = Path(config['zcode_path']).resolve(strict=True)
     resources = app / 'resources'
     src = resources / 'app.asar'
@@ -306,8 +306,8 @@ def run_once(config: dict):
         if not snapshot_stable(src):
             say('ASAR is not stable/compatible; retry on next timer tick')
             return
-        if injected(src) and theme_up_to_date(src):
-            say('ZCode model puller + theme manager already installed; no action needed')
+        if injected(src) and puller_up_to_date(src) and theme_up_to_date(src) and stats_up_to_date(src):
+            say('ZCode model puller + theme manager + token stats already installed; no action needed')
             return
         if zcode_process_running(app):
             say('ZCode is running; defer theme upgrade until the app exits')

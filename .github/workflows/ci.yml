@@ -24,12 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Theme JavaScript syntax
-        run: node --check zcode-theme-manager.js
-      - name: Theme manager behavior tests
-        run: node --test tests/test_theme_manager.cjs
+      - name: Theme & telemetry JavaScript syntax
+        run: node --check zcode-theme-manager.js && node --check zcode-token-stats.js && node --check zcode-model-puller.js
+      - name: Puller, theme & telemetry behavior tests
+        run: node --test tests/test_theme_manager.cjs tests/test_token_stats.cjs tests/test_model_puller.cjs
       - name: Python syntax
-        run: python -m py_compile inject_tool.py linux_installer.py auto_maintain.py auto_builder.py
+        run: python -m py_compile inject_tool.py linux_installer.py auto_maintain.py auto_builder.py zcode_sync.py
       - name: Bash syntax
         run: bash -n install-linux.sh install-auto-linux.sh install.sh uninstall.sh
       - name: Unit tests
@@ -87,12 +87,14 @@ jobs:
           npx --yes "$ASAR_PACKAGE" pack "$TEST_ROOT/src" \
             "$TEST_ROOT/stage/ZCode/resources/app.asar" --unpack '**/*{node,spawn-helper}'
           python3 auto_builder.py "$TEST_ROOT/stage"
-          python3 - "$TEST_ROOT/stage/ZCode/resources/app.asar" <<'PY'
+          python3 - "$RUNNER_TEMP/zpt-theme-upgrade/stage/ZCode/resources/app.asar" <<'PY'
           import sys
           from pathlib import Path
-          from linux_installer import injected, theme_up_to_date
+          from linux_installer import injected, puller_up_to_date, theme_up_to_date, stats_up_to_date
           asar = Path(sys.argv[1])
           assert injected(asar), "model puller was lost"
+          assert puller_up_to_date(asar), "model puller file is missing or mismatched"
           assert theme_up_to_date(asar), "theme file is missing or mismatched"
+          assert stats_up_to_date(asar), "token stats file is missing or mismatched"
           print("End-to-end staged upgrade and content fingerprint passed")
           PY

@@ -12,7 +12,7 @@ auto = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(auto)
 
 
-def fake_asar(path, patched=False, themed=False):
+def fake_asar(path, patched=False, themed=False, stats=False):
     tree = {'files': {'out': {'files': {
         'main': {'files': {'index.js': {'size': 10}}},
         'preload': {'files': {'index.cjs': {'size': 10}}},
@@ -22,6 +22,8 @@ def fake_asar(path, patched=False, themed=False):
         tree['files']['out']['files']['renderer']['files']['zcode-model-puller.js'] = {'size': 8}
     if themed:
         tree['files']['out']['files']['renderer']['files']['zcode-theme-manager.js'] = {'size': 8}
+    if stats:
+        tree['files']['out']['files']['renderer']['files']['zcode-token-stats.js'] = {'size': 8}
     payload = json.dumps(tree).encode()
     path.write_bytes(b'\0'*8 + len(payload).to_bytes(4,'little') + b'\0'*4 + payload + b'X'*1024)
 
@@ -44,13 +46,18 @@ class WatcherTests(unittest.TestCase):
         self.assertFalse(auto.asar_ready(self.source))
 
     def test_skip_currently_injected(self):
-        fake_asar(self.source, True, themed=True)
+        fake_asar(self.source, True, themed=True, stats=True)
         with patch.object(auto, 'STATE_ROOT', self.root / 'state'), \
              patch.object(auto, 'snapshot_stable', return_value=True), \
+             patch('linux_installer.puller_up_to_date', return_value=True), \
              patch('linux_installer.theme_up_to_date', return_value=True), \
+             patch('linux_installer.stats_up_to_date', return_value=True), \
              patch.object(auto, 'backup_pristine') as backup:
             auto.run_once({'zcode_path': str(self.root)})
             backup.assert_not_called()
+
+    def test_source_files_include_token_stats(self):
+        self.assertIn('zcode-token-stats.js', auto.SOURCE_FILES)
 
     def test_upgrade_existing_model_puller_without_theme(self):
         fake_asar(self.source, patched=True, themed=False)
@@ -82,18 +89,22 @@ class WatcherTests(unittest.TestCase):
         stage = self.root / 'stage/ZCode/resources'
         stage.mkdir(parents=True)
         patched = stage / 'app.asar'
-        fake_asar(patched, True, themed=True)
+        fake_asar(patched, True, themed=True, stats=True)
         (stage / 'app.asar.unpacked').mkdir()
         (stage / 'app.asar.unpacked/native.node').write_text('patched')
         official = auto.digest(self.source)
         with patch.object(auto, 'STATE_ROOT', self.root / 'state'), patch.object(auto.os, 'chown'):
             (self.root / 'state').mkdir()
-            with patch('linux_installer.theme_up_to_date', return_value=True):
+            with patch('linux_installer.puller_up_to_date', return_value=True), \
+                 patch('linux_installer.theme_up_to_date', return_value=True), \
+                 patch('linux_installer.stats_up_to_date', return_value=True):
                 with self.assertRaisesRegex(RuntimeError, 'changed during build'):
                     auto.publish_built(self.root / 'resources', stage.parent.parent, 'wrongsha')
             self.assertEqual((self.root / 'resources/app.asar.unpacked/native.node').read_text(), 'original')
             auto.backup_pristine(self.root / 'resources', official)
-            with patch('linux_installer.theme_up_to_date', return_value=True):
+            with patch('linux_installer.puller_up_to_date', return_value=True), \
+                 patch('linux_installer.theme_up_to_date', return_value=True), \
+                 patch('linux_installer.stats_up_to_date', return_value=True):
                 auto.publish_built(self.root / 'resources', stage.parent.parent, official)
             self.assertTrue(auto.asar_ready(self.source))
             self.assertEqual((self.root / 'resources/app.asar.unpacked/native.node').read_text(), 'patched')

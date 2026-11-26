@@ -155,7 +155,8 @@
     }
 
     /* 与官方按钮同族的次级按钮样式（尺寸在注入时向官方按钮同步） */
-    #zcode-auto-pull-models-btn {
+    #zcode-auto-pull-models-btn,
+    #zcode-reasoning-config-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -174,16 +175,74 @@
       transition: background-color 0.15s ease, opacity 0.15s ease;
       user-select: none;
     }
-    #zcode-auto-pull-models-btn:hover {
+    #zcode-auto-pull-models-btn:hover,
+    #zcode-reasoning-config-btn:hover {
       background: var(--zpull-trigger-hover-bg);
     }
-    #zcode-auto-pull-models-btn:active {
+    #zcode-auto-pull-models-btn:active,
+    #zcode-reasoning-config-btn:active {
       opacity: 0.85;
     }
     #zcode-auto-pull-models-btn.loading {
       opacity: 0.75;
       cursor: wait;
       pointer-events: none;
+    }
+    .zcode-pull-reasoning-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--zpull-border);
+      background: var(--zpull-header-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .zcode-pull-reasoning-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .zcode-pull-reasoning-select,
+    .zcode-pull-reasoning-input,
+    .zcode-pull-reasoning-textarea {
+      background: var(--zpull-input-bg);
+      border: 1px solid var(--zpull-input-border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      color: var(--zpull-fg);
+      font-size: 12px;
+      outline: none;
+    }
+    .zcode-pull-reasoning-select {
+      cursor: pointer;
+    }
+    .zcode-pull-reasoning-input {
+      flex: 1;
+      min-width: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .zcode-pull-reasoning-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .zcode-pull-level-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .zcode-pull-level-chip {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--zpull-badge-new-bg);
+      color: var(--zpull-badge-new-fg);
+      border: 1px solid var(--zpull-badge-new-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .zcode-pull-bolt-icon {
       width: 15px;
@@ -442,7 +501,162 @@
       to { opacity: 1; transform: translate(-50%, 0); }
     }
   `;
-  document.head.appendChild(style);
+  if (!window.__ZPULL_TEST_MODE__) {
+    document.head.appendChild(style);
+  }
+
+  const REASONING_PREF_KEY = "zcode-puller-reasoning-pref-v1";
+  const REASONING_PRESETS = Object.freeze({
+    "chatgpt-5": {
+      id: "chatgpt-5",
+      label: "ChatGPT 5档（推荐）",
+      desc: "none / low / medium / high / xhigh",
+      values: ["none", "low", "medium", "high", "xhigh"],
+    },
+    "chatgpt-4": {
+      id: "chatgpt-4",
+      label: "ChatGPT 4档",
+      desc: "low / medium / high / xhigh",
+      values: ["low", "medium", "high", "xhigh"],
+    },
+    "standard-3": {
+      id: "standard-3",
+      label: "经典 3档",
+      desc: "low / medium / high",
+      values: ["low", "medium", "high"],
+    },
+    "chatgpt-6": {
+      id: "chatgpt-6",
+      label: "全档位 6档",
+      desc: "none / low / medium / high / xhigh / max",
+      values: ["none", "low", "medium", "high", "xhigh", "max"],
+    },
+    "toggle-2": {
+      id: "toggle-2",
+      label: "仅开关（原生默认）",
+      desc: "disabled / enabled",
+      values: ["disabled", "enabled"],
+    },
+    "keep-native": {
+      id: "keep-native",
+      label: "不修改（跟随原生）",
+      desc: "仅沿用 ZCode 内置模型规则",
+      values: null,
+    },
+    custom: {
+      id: "custom",
+      label: "自定义档位列表",
+      desc: "逗号分隔（从低到高）",
+      values: null,
+    },
+  });
+
+  function parseReasoningLevels(raw) {
+    const items = Array.isArray(raw)
+      ? raw
+      : typeof raw === "string"
+        ? raw.split(/[,\s，]+/)
+        : [];
+    const seen = new Set();
+    const out = [];
+    for (const item of items) {
+      const tok = String(item || "").trim().toLowerCase();
+      if (!tok) continue;
+      if (!/^[a-z0-9_-]{1,24}$/.test(tok)) return null;
+      if (!seen.has(tok)) {
+        seen.add(tok);
+        out.push(tok);
+      }
+    }
+    return out.length > 0 ? out : null;
+  }
+
+  function readReasoningPref() {
+    try {
+      const raw = localStorage.getItem(REASONING_PREF_KEY);
+      if (!raw) return { presetId: "chatgpt-5", customText: "none, low, medium, high, xhigh" };
+      const parsed = JSON.parse(raw);
+      const pid = parsed && REASONING_PRESETS[parsed.presetId] ? parsed.presetId : "chatgpt-5";
+      const customText = typeof parsed?.customText === "string" ? parsed.customText : "none, low, medium, high, xhigh";
+      return { presetId: pid, customText };
+    } catch (_e) {
+      return { presetId: "chatgpt-5", customText: "none, low, medium, high, xhigh" };
+    }
+  }
+
+  function saveReasoningPref(pref) {
+    try {
+      localStorage.setItem(REASONING_PREF_KEY, JSON.stringify(pref));
+    } catch (_e) {}
+  }
+
+  function resolveReasoningLevels(presetId, customText) {
+    if (presetId === "keep-native") return null;
+    if (presetId === "custom") return parseReasoningLevels(customText);
+    const preset = REASONING_PRESETS[presetId];
+    return preset && Array.isArray(preset.values) ? [...preset.values] : null;
+  }
+
+  function sanitizeNewModelTemplate(template) {
+    const cloned = template && typeof template === "object" ? JSON.parse(JSON.stringify(template)) : {};
+    if (cloned.enabled === false) delete cloned.enabled;
+    return cloned;
+  }
+
+  function getEffectiveModelReasoningLevels(cfg, providerId, modelId) {
+    const mcr = cfg?.config?.modelConfigRules;
+    if (!mcr) return null;
+    for (const arr of [mcr.manualProviderModelRules, mcr.providerModelRules]) {
+      if (!Array.isArray(arr)) continue;
+      const found = arr.find((r) => r?.providerId === providerId && r?.modelId === modelId);
+      const vals = found?.config?.optionSpecs?.reasoningLevel?.values;
+      if (Array.isArray(vals) && vals.length > 0) return vals;
+    }
+    return null;
+  }
+
+  function applyReasoningLevelsToConfig(cfg, providerId, modelIds, levels, customMap = "") {
+    if (!cfg || !cfg.config || !providerId || !Array.isArray(modelIds) || modelIds.length === 0) return 0;
+    const cleanLevels = parseReasoningLevels(levels);
+    if (!cleanLevels) return 0;
+    const mcr = cfg.config.modelConfigRules || (cfg.config.modelConfigRules = {});
+    if (!Array.isArray(mcr.providerModelRules)) mcr.providerModelRules = [];
+    if (!Array.isArray(mcr.manualProviderModelRules)) mcr.manualProviderModelRules = [];
+    const trimmedMap = typeof customMap === "string" ? customMap.trim() : "";
+
+    let updated = 0;
+    for (const modelId of modelIds) {
+      if (!modelId) continue;
+      // ZCode strict Zod validation forbids the same (providerId, modelId) in both arrays.
+      const manualRule = mcr.manualProviderModelRules.find(
+        (r) => r?.providerId === providerId && r?.modelId === modelId
+      );
+      if (manualRule) {
+        const mc = manualRule.config || (manualRule.config = {});
+        const os = mc.optionSpecs || (mc.optionSpecs = {});
+        const rl = os.reasoningLevel || (os.reasoningLevel = {});
+        rl.values = [...cleanLevels];
+        if (trimmedMap) rl.map = trimmedMap;
+        updated++;
+        continue;
+      }
+
+      let smartRule = mcr.providerModelRules.find(
+        (r) => r?.providerId === providerId && r?.modelId === modelId
+      );
+      if (!smartRule) {
+        smartRule = { modelId, providerId, config: {} };
+        mcr.providerModelRules.push(smartRule);
+      }
+      const sc = smartRule.config || (smartRule.config = {});
+      const os = sc.optionSpecs || (sc.optionSpecs = {});
+      const rl = os.reasoningLevel || (os.reasoningLevel = {});
+      rl.values = [...cleanLevels];
+      if (trimmedMap) rl.map = trimmedMap;
+      updated++;
+    }
+    return updated;
+  }
 
   function showToast(message, duration = 3000) {
     const existing = document.querySelector(".zcode-custom-toast");
@@ -675,8 +889,11 @@
   }
 
   // 模型选择弹窗
-  async function openModelSelectModal(models, baseUrl, apiKey) {
+  async function openModelSelectModal(models, baseUrl, apiKey, modelMeta = {}) {
     const existingModels = await getExistingModels(baseUrl, apiKey);
+    const savedPref = readReasoningPref();
+    let selectedReasoningPreset = savedPref.presetId;
+    let customReasoningText = savedPref.customText;
 
     const stateMap = new Map();
     let newCount = 0;
@@ -750,6 +967,25 @@
               })
               .join("")}
           </div>
+          <div class="zcode-pull-reasoning-box">
+            <div class="zcode-pull-reasoning-row">
+              <span style="font-weight:600">🧠 新模型推理等级（从低到高）：</span>
+              <select class="zcode-pull-reasoning-select" id="zcode-pull-reasoning-preset">
+                ${Object.values(REASONING_PRESETS)
+                  .map(
+                    (p) =>
+                      `<option value="${p.id}" ${p.id === selectedReasoningPreset ? "selected" : ""}>${p.label}</option>`
+                  )
+                  .join("")}
+              </select>
+              <input type="text" class="zcode-pull-reasoning-input" id="zcode-pull-reasoning-custom" value="${customReasoningText}" placeholder="逗号分隔，如: none, low, medium, high, xhigh" style="display:${selectedReasoningPreset === "custom" ? "block" : "none"}" />
+            </div>
+            <div class="zcode-pull-level-chips" id="zcode-pull-reasoning-preview"></div>
+            <label class="zcode-pull-prune-label">
+              <input type="checkbox" id="zcode-reasoning-apply-existing" />
+              <span>同时将上述推理等级应用到已勾选的「已添加」模型</span>
+            </label>
+          </div>
           <label class="zcode-pull-prune-label">
             <input type="checkbox" id="zcode-prune-unchecked" />
             <span>同步清理：将未勾选的「已添加」模型从当前供应商列表中移除</span>
@@ -772,6 +1008,41 @@
     `;
 
     const pruneCheckbox = overlay.querySelector("#zcode-prune-unchecked");
+    const reasoningPresetSelect = overlay.querySelector("#zcode-pull-reasoning-preset");
+    const reasoningCustomInput = overlay.querySelector("#zcode-pull-reasoning-custom");
+    const reasoningPreviewEl = overlay.querySelector("#zcode-pull-reasoning-preview");
+    const applyExistingReasoningCb = overlay.querySelector("#zcode-reasoning-apply-existing");
+
+    function renderReasoningPreview() {
+      if (!reasoningPreviewEl) return;
+      if (selectedReasoningPreset === "keep-native") {
+        reasoningPreviewEl.innerHTML = `<span style="color:var(--zpull-fg-muted)">将保留 ZCode 原生默认规则（如未内置则为 disabled / enabled）</span>`;
+        return;
+      }
+      const levels = resolveReasoningLevels(selectedReasoningPreset, customReasoningText);
+      if (!levels) {
+        reasoningPreviewEl.innerHTML = `<span style="color:#ef4444">⚠️ 请输入合法的逗号分隔等级（仅限字母/数字/_/-）</span>`;
+        return;
+      }
+      reasoningPreviewEl.innerHTML =
+        `<span style="color:var(--zpull-fg-muted)">生效档位：</span>` +
+        levels.map((lv) => `<span class="zcode-pull-level-chip">${lv}</span>`).join("<span>→</span>");
+    }
+    renderReasoningPreview();
+
+    reasoningPresetSelect?.addEventListener("change", () => {
+      selectedReasoningPreset = reasoningPresetSelect.value;
+      if (reasoningCustomInput) {
+        reasoningCustomInput.style.display = selectedReasoningPreset === "custom" ? "block" : "none";
+      }
+      saveReasoningPref({ presetId: selectedReasoningPreset, customText: customReasoningText });
+      renderReasoningPreview();
+    });
+    reasoningCustomInput?.addEventListener("input", () => {
+      customReasoningText = reasoningCustomInput.value;
+      saveReasoningPref({ presetId: selectedReasoningPreset, customText: customReasoningText });
+      renderReasoningPreview();
+    });
 
     function updateCountsOnly() {
       let selCount = 0;
@@ -956,7 +1227,7 @@
         }
         pcfg.modelOrder = order;
 
-        // 2. 为新模型补模型规则：直接复制同供应商已有规则的 config，确保结构始终合法
+        // 2. 为新模型补模型规则与推理等级（修复：不复制 disabled 兄弟模型的 enabled: false）
         const mcr = cfg.config.modelConfigRules || (cfg.config.modelConfigRules = {});
         if (!Array.isArray(mcr.providerModelRules)) mcr.providerModelRules = [];
         if (!Array.isArray(mcr.manualProviderModelRules)) mcr.manualProviderModelRules = [];
@@ -965,22 +1236,37 @@
           mcr.providerModelRules = mcr.providerModelRules.filter(
             (r) => !(r?.providerId === rule.providerId && toPrune.has(r.modelId))
           );
+          mcr.manualProviderModelRules = mcr.manualProviderModelRules.filter(
+            (r) => !(r?.providerId === rule.providerId && toPrune.has(r.modelId))
+          );
         }
 
         const siblings = mcr.providerModelRules.filter((r) => r?.providerId === rule.providerId && r.config);
         if (siblings.length > 0 && added.length > 0) {
-          const template = JSON.parse(JSON.stringify(siblings[siblings.length - 1].config));
-          const declared = new Set(
-            mcr.providerModelRules.filter((r) => r?.providerId === rule.providerId).map((r) => r.modelId)
-          );
+          const template = sanitizeNewModelTemplate(siblings[siblings.length - 1].config);
+          const declared = new Set([
+            ...mcr.providerModelRules.filter((r) => r?.providerId === rule.providerId).map((r) => r.modelId),
+            ...mcr.manualProviderModelRules.filter((r) => r?.providerId === rule.providerId).map((r) => r.modelId),
+          ]);
           for (const id of added) {
             if (declared.has(id)) continue;
-            mcr.providerModelRules.push({
-              modelId: id,
-              providerId: rule.providerId,
-              config: JSON.parse(JSON.stringify(template)),
-            });
+            if (Object.keys(template).length > 0) {
+              mcr.providerModelRules.push({
+                modelId: id,
+                providerId: rule.providerId,
+                config: JSON.parse(JSON.stringify(template)),
+              });
+            }
           }
+        }
+
+        // 3. 写入多档推理等级（优先使用接口返回的 modelMeta，其次使用用户选定预设）
+        const chosenLevels = resolveReasoningLevels(selectedReasoningPreset, customReasoningText);
+        const reasoningTargets = applyExistingReasoningCb?.checked ? toAdd : added;
+        for (const id of reasoningTargets) {
+          const apiLevels = parseReasoningLevels(modelMeta?.[id]?.reasoningLevels);
+          const lv = apiLevels || chosenLevels;
+          if (lv) applyReasoningLevelsToConfig(cfg, rule.providerId, [id], lv);
         }
 
         console.log(
@@ -1014,6 +1300,193 @@
     document.body.appendChild(overlay);
   }
 
+  // 独立的「🧠 推理分级」批量配置弹窗
+  async function openReasoningConfigModal(baseUrl, apiKey) {
+    const cfg = await readZCodeConfig();
+    if (!cfg || !cfg.config) {
+      showToast("❌ 未能读取 ZCode 供应商配置文件");
+      return;
+    }
+    const rule = resolveProviderRule(cfg, baseUrl, apiKey, getCurrentProviderName());
+    if (!rule) {
+      showToast("⚠️ 未找到当前供应商规则，请先保存供应商配置");
+      return;
+    }
+    const modelIds = Array.from(getExistingModelIds(rule));
+    if (modelIds.length === 0) {
+      showToast("⚠️ 当前供应商下暂无模型，请先添加或拉取模型");
+      return;
+    }
+
+    const savedPref = readReasoningPref();
+    let selectedPreset = savedPref.presetId === "keep-native" ? "chatgpt-5" : savedPref.presetId;
+    let customText = savedPref.customText;
+    const selectedSet = new Set(modelIds);
+
+    const overlay = document.createElement("div");
+    overlay.className = "zcode-pull-modal-overlay";
+    overlay.innerHTML = `
+      <div class="zcode-pull-modal">
+        <div class="zcode-pull-header">
+          <div class="zcode-pull-title">
+            <span>🧠 批量配置推理等级 · ${rule.providerName || rule.providerId}</span>
+          </div>
+          <button class="zcode-pull-close" id="zcode-rl-close" title="关闭">✕</button>
+        </div>
+        <div class="zcode-pull-body">
+          <div class="zcode-pull-reasoning-box">
+            <div class="zcode-pull-reasoning-row">
+              <span style="font-weight:600">目标推理等级（从低到高）：</span>
+              <select class="zcode-pull-reasoning-select" id="zcode-rl-preset">
+                ${Object.values(REASONING_PRESETS)
+                  .filter((p) => p.id !== "keep-native")
+                  .map((p) => `<option value="${p.id}" ${p.id === selectedPreset ? "selected" : ""}>${p.label}</option>`)
+                  .join("")}
+              </select>
+              <input type="text" class="zcode-pull-reasoning-input" id="zcode-rl-custom" value="${customText}" placeholder="逗号分隔，如: none, low, medium, high, xhigh" style="display:${selectedPreset === "custom" ? "block" : "none"}" />
+            </div>
+            <div class="zcode-pull-level-chips" id="zcode-rl-preview"></div>
+            <details style="margin-top:2px">
+              <summary style="cursor:pointer;color:var(--zpull-fg-muted)">高级：自定义推理参数映射 CEL 表达式（留空则自动继承 ZCode 协议映射）</summary>
+              <textarea class="zcode-pull-reasoning-textarea" id="zcode-rl-map" placeholder='留空自动匹配 Chat Completions / Responses / Anthropic 协议。示例：\n{\n  "reasoning": {\n    "effort": reasoningLevel == "disabled" ? "none" : reasoningLevel\n  }\n}' style="margin-top:6px"></textarea>
+            </details>
+          </div>
+          <div class="zcode-pull-toolbar">
+            <span style="font-size:12px;color:var(--zpull-fg-muted)">选择要应用分级的模型（共 ${modelIds.length} 个）：</span>
+            <div class="zcode-pull-btn-group">
+              <button class="zcode-pull-mini-btn" id="zcode-rl-all">全选</button>
+              <button class="zcode-pull-mini-btn" id="zcode-rl-default-only">仅原生默认</button>
+              <button class="zcode-pull-mini-btn" id="zcode-rl-none">清空</button>
+            </div>
+          </div>
+          <div class="zcode-pull-list" id="zcode-rl-list">
+            ${modelIds
+              .map((id) => {
+                const cur = getEffectiveModelReasoningLevels(cfg, rule.providerId, id);
+                const badgeText = cur ? cur.join(" · ") : "原生默认";
+                return `
+                  <div class="zcode-pull-item" data-id="${id}">
+                    <input type="checkbox" checked data-id="${id}" />
+                    <span class="zcode-pull-item-name">${id}</span>
+                    <span class="zcode-pull-badge ${cur ? "zcode-pull-badge-new" : "zcode-pull-badge-exists"}">${badgeText}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+        <div class="zcode-pull-footer">
+          <div class="zcode-pull-count-info">已选择 <strong id="zcode-rl-count">${modelIds.length}</strong> 个模型</div>
+          <div class="zcode-pull-footer-btns">
+            <button class="zcode-pull-btn-cancel" id="zcode-rl-cancel">取消</button>
+            <button class="zcode-pull-btn-submit" id="zcode-rl-save">应用推理分级</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const presetSel = overlay.querySelector("#zcode-rl-preset");
+    const customInp = overlay.querySelector("#zcode-rl-custom");
+    const previewEl = overlay.querySelector("#zcode-rl-preview");
+    const mapInp = overlay.querySelector("#zcode-rl-map");
+    const listEl = overlay.querySelector("#zcode-rl-list");
+    const countEl = overlay.querySelector("#zcode-rl-count");
+    const saveBtn = overlay.querySelector("#zcode-rl-save");
+
+    function renderPreview() {
+      const levels = resolveReasoningLevels(selectedPreset, customText);
+      if (!levels) {
+        previewEl.innerHTML = `<span style="color:#ef4444">⚠️ 请输入合法的逗号分隔等级（如 none, low, medium, high, xhigh）</span>`;
+        saveBtn.disabled = true;
+        return;
+      }
+      saveBtn.disabled = selectedSet.size === 0;
+      previewEl.innerHTML =
+        `<span style="color:var(--zpull-fg-muted)">生效档位：</span>` +
+        levels.map((lv) => `<span class="zcode-pull-level-chip">${lv}</span>`).join("<span>→</span>");
+    }
+
+    function syncCheckboxes() {
+      listEl.querySelectorAll(".zcode-pull-item").forEach((it) => {
+        const id = it.getAttribute("data-id");
+        const cb = it.querySelector("input[type='checkbox']");
+        if (cb) cb.checked = selectedSet.has(id);
+      });
+      if (countEl) countEl.textContent = String(selectedSet.size);
+      saveBtn.disabled = selectedSet.size === 0 || !resolveReasoningLevels(selectedPreset, customText);
+    }
+
+    renderPreview();
+    presetSel?.addEventListener("change", () => {
+      selectedPreset = presetSel.value;
+      if (customInp) customInp.style.display = selectedPreset === "custom" ? "block" : "none";
+      saveReasoningPref({ presetId: selectedPreset, customText });
+      renderPreview();
+    });
+    customInp?.addEventListener("input", () => {
+      customText = customInp.value;
+      saveReasoningPref({ presetId: selectedPreset, customText });
+      renderPreview();
+    });
+
+    listEl?.addEventListener("click", (e) => {
+      const item = e.target.closest(".zcode-pull-item");
+      if (!item) return;
+      const id = item.getAttribute("data-id");
+      if (selectedSet.has(id)) selectedSet.delete(id);
+      else selectedSet.add(id);
+      syncCheckboxes();
+    });
+
+    overlay.querySelector("#zcode-rl-all")?.addEventListener("click", () => {
+      modelIds.forEach((id) => selectedSet.add(id));
+      syncCheckboxes();
+    });
+    overlay.querySelector("#zcode-rl-default-only")?.addEventListener("click", () => {
+      selectedSet.clear();
+      modelIds.forEach((id) => {
+        if (!getEffectiveModelReasoningLevels(cfg, rule.providerId, id)) selectedSet.add(id);
+      });
+      syncCheckboxes();
+    });
+    overlay.querySelector("#zcode-rl-none")?.addEventListener("click", () => {
+      selectedSet.clear();
+      syncCheckboxes();
+    });
+
+    const close = () => overlay.remove();
+    overlay.querySelector("#zcode-rl-close")?.addEventListener("click", close);
+    overlay.querySelector("#zcode-rl-cancel")?.addEventListener("click", close);
+    saveBtn?.addEventListener("click", async () => {
+      const levels = resolveReasoningLevels(selectedPreset, customText);
+      if (!levels || selectedSet.size === 0) return;
+      saveBtn.disabled = true;
+      saveBtn.textContent = "⏳ 保存中...";
+      try {
+        const freshCfg = (await readZCodeConfig()) || cfg;
+        const freshRule = resolveProviderRule(freshCfg, baseUrl, apiKey, getCurrentProviderName()) || rule;
+        const cnt = applyReasoningLevelsToConfig(
+          freshCfg,
+          freshRule.providerId,
+          Array.from(selectedSet),
+          levels,
+          mapInp?.value || ""
+        );
+        const ok = await writeZCodeConfig(freshCfg);
+        if (!ok) throw new Error("写入 provider_config.json 失败");
+        showToast(`🧠 已为 ${cnt} 个模型配置 ${levels.length} 档推理等级（${levels.join(" / ")}）`);
+        close();
+        setTimeout(() => triggerZCodeUIRefresh(), 120);
+      } catch (err) {
+        showToast(`❌ 保存失败: ${err.message}`);
+        saveBtn.disabled = false;
+        saveBtn.textContent = "应用推理分级";
+      }
+    });
+
+    document.body.appendChild(overlay);
+  }
+
   // 尺寸与圆角向官方「添加模型」按钮对齐，各版本都能自动贴合
   function syncButtonMetrics(pullBtn, addModelBtn) {
     try {
@@ -1028,13 +1501,17 @@
     }
   }
 
-  // 注入与官方「添加模型」并排的按钮
+  // 注入与官方「添加模型」并排的「自动拉取模型」与「推理分级」按钮
   function checkAndInject() {
+    if (!document.querySelector('[data-active-section]') && !document.querySelector('input[type="password"]')) return;
     let addModelBtn = document.querySelector('[data-testid="Goe"]');
     if (!addModelBtn) {
       const btns = Array.from(document.querySelectorAll("button"));
       addModelBtn = btns.find(
-        (b) => b.textContent.includes("添加模型") && b.getAttribute("id") !== "zcode-auto-pull-models-btn"
+        (b) =>
+          b.textContent.includes("添加模型") &&
+          b.getAttribute("id") !== "zcode-auto-pull-models-btn" &&
+          b.getAttribute("id") !== "zcode-reasoning-config-btn"
       );
     }
 
@@ -1043,112 +1520,149 @@
     const parent = addModelBtn.parentElement;
     if (!parent) return;
 
-    // 官方该行是 space-between，按钮会被顶到两端；用自动外边距把两个按钮收拢到右侧
+    // 官方该行是 space-between，按钮会被顶到两端；用自动外边距把按钮收拢到右侧
     parent.style.display = "flex";
     parent.style.alignItems = "center";
     parent.style.gap = "8px";
     parent.style.flexWrap = "wrap";
     addModelBtn.style.marginLeft = "auto";
 
-    const existing = parent.querySelector("#zcode-auto-pull-models-btn");
-    if (existing) {
-      syncButtonMetrics(existing, addModelBtn);
-      return;
-    }
+    let pullBtn = parent.querySelector("#zcode-auto-pull-models-btn");
+    if (pullBtn) {
+      syncButtonMetrics(pullBtn, addModelBtn);
+    } else {
+      pullBtn = document.createElement("button");
+      pullBtn.id = "zcode-auto-pull-models-btn";
+      pullBtn.type = "button";
+      pullBtn.setAttribute("title", "根据当前 Base URL 和 API Key 自动拉取所有可用模型");
+      syncButtonMetrics(pullBtn, addModelBtn);
 
-    const pullBtn = document.createElement("button");
-    pullBtn.id = "zcode-auto-pull-models-btn";
-    pullBtn.type = "button";
-    pullBtn.setAttribute("title", "根据当前 Base URL 和 API Key 自动拉取所有可用模型");
-    syncButtonMetrics(pullBtn, addModelBtn);
-
-    pullBtn.innerHTML = `
-      <svg class="zcode-pull-bolt-icon" viewBox="0 0 24 24">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-      </svg>
-      <span>自动拉取模型</span>
-    `;
-
-    pullBtn.onclick = async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const { baseUrl, apiKey } = getFormCredentials();
-      console.log("[ZCode-Model-Puller] 点击拉取，凭据:", { baseUrl, hasKey: !!apiKey });
-
-      if (!baseUrl) {
-        showToast("⚠️ 请先在上方填写 Base URL");
-        return;
-      }
-
-      pullBtn.classList.add("loading");
       pullBtn.innerHTML = `
-        <svg class="zcode-spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
-          <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
-          <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+        <svg class="zcode-pull-bolt-icon" viewBox="0 0 24 24">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
         </svg>
-        <span>正在拉取模型...</span>
+        <span>自动拉取模型</span>
       `;
 
-      try {
-        let result = null;
-        const api = getZCodeApi();
-        if (api?.fetchModelsFromUrl) {
-          result = await api.fetchModelsFromUrl(baseUrl, apiKey);
-        } else {
-          try {
-            const cleanUrl = baseUrl.replace(/\/+$/, "");
-            const candidates = [
-              cleanUrl.endsWith("/v1") ? `${cleanUrl}/models` : `${cleanUrl}/v1/models`,
-              `${cleanUrl}/models`,
-            ];
-            if (cleanUrl.endsWith("/api")) candidates.unshift(`${cleanUrl}/v1/models`);
+      pullBtn.onclick = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-            for (const u of candidates) {
-              try {
-                const headers = { Accept: "application/json" };
-                if (apiKey) {
-                  headers["Authorization"] = `Bearer ${apiKey}`;
-                  headers["x-api-key"] = apiKey;
-                }
-                const res = await fetch(u, { headers });
-                if (res.ok) {
-                  const data = await res.json();
-                  const list = (data.data || data.models || data).map((m) =>
-                    typeof m === "string" ? m : m.id || m.name
-                  );
-                  result = { success: true, models: list.filter(Boolean) };
-                  break;
-                }
-              } catch (e) {}
-            }
-          } catch (fetchErr) {
-            result = { success: false, error: fetchErr.message };
-          }
+        const { baseUrl, apiKey } = getFormCredentials();
+        console.log("[ZCode-Model-Puller] 点击拉取，凭据:", { baseUrl, hasKey: !!apiKey });
+
+        if (!baseUrl) {
+          showToast("⚠️ 请先在上方填写 Base URL");
+          return;
         }
 
-        if (result?.success && result.models?.length > 0) {
-          await openModelSelectModal(result.models, baseUrl, apiKey);
-        } else {
-          showToast(`❌ 拉取失败: ${result?.error || "未获取到模型，请检查地址和 Key"}`);
-        }
-      } catch (err) {
-        showToast(`❌ 请求异常: ${err.message}`);
-      } finally {
-        pullBtn.classList.remove("loading");
+        pullBtn.classList.add("loading");
         pullBtn.innerHTML = `
-          <svg class="zcode-pull-bolt-icon" viewBox="0 0 24 24">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          <svg class="zcode-spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+            <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+            <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
           </svg>
-          <span>自动拉取模型</span>
+          <span>正在拉取模型...</span>
         `;
-      }
-    };
 
-    addModelBtn.after(pullBtn);
+        try {
+          let result = null;
+          const api = getZCodeApi();
+          if (api?.fetchModelsFromUrl) {
+            result = await api.fetchModelsFromUrl(baseUrl, apiKey);
+          } else {
+            try {
+              const cleanUrl = baseUrl.replace(/\/+$/, "");
+              const candidates = [
+                cleanUrl.endsWith("/v1") ? `${cleanUrl}/models` : `${cleanUrl}/v1/models`,
+                `${cleanUrl}/models`,
+              ];
+              if (cleanUrl.endsWith("/api")) candidates.unshift(`${cleanUrl}/v1/models`);
+
+              for (const u of candidates) {
+                try {
+                  const headers = { Accept: "application/json" };
+                  if (apiKey) {
+                    headers["Authorization"] = `Bearer ${apiKey}`;
+                    headers["x-api-key"] = apiKey;
+                  }
+                  const res = await fetch(u, { headers });
+                  if (res.ok) {
+                    const data = await res.json();
+                    const list = (data.data || data.models || data).map((m) =>
+                      typeof m === "string" ? m : m.id || m.name
+                    );
+                    result = { success: true, models: list.filter(Boolean), modelMeta: {} };
+                    break;
+                  }
+                } catch (e) {}
+              }
+            } catch (fetchErr) {
+              result = { success: false, error: fetchErr.message };
+            }
+          }
+
+          if (result?.success && result.models?.length > 0) {
+            await openModelSelectModal(result.models, baseUrl, apiKey, result.modelMeta || {});
+          } else {
+            showToast(`❌ 拉取失败: ${result?.error || "未获取到模型，请检查地址和 Key"}`);
+          }
+        } catch (err) {
+          showToast(`❌ 请求异常: ${err.message}`);
+        } finally {
+          pullBtn.classList.remove("loading");
+          pullBtn.innerHTML = `
+            <svg class="zcode-pull-bolt-icon" viewBox="0 0 24 24">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>自动拉取模型</span>
+          `;
+        }
+      };
+
+      addModelBtn.after(pullBtn);
+    }
+
+    let reasonBtn = parent.querySelector("#zcode-reasoning-config-btn");
+    if (reasonBtn) {
+      syncButtonMetrics(reasonBtn, addModelBtn);
+    } else {
+      reasonBtn = document.createElement("button");
+      reasonBtn.id = "zcode-reasoning-config-btn";
+      reasonBtn.type = "button";
+      reasonBtn.setAttribute("title", "批量配置当前供应商模型的推理等级（如 none / low / medium / high / xhigh）");
+      syncButtonMetrics(reasonBtn, addModelBtn);
+      reasonBtn.innerHTML = `<span>🧠 推理分级</span>`;
+      reasonBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const { baseUrl, apiKey } = getFormCredentials();
+        openReasoningConfigModal(baseUrl, apiKey);
+      };
+      pullBtn.after(reasonBtn);
+    }
   }
 
-  const observer = new MutationObserver(() => checkAndInject());
+  if (window.__ZPULL_TEST_MODE__) {
+    window.__ZPULL_TEST_API__ = {
+      REASONING_PRESETS,
+      parseReasoningLevels,
+      resolveReasoningLevels,
+      sanitizeNewModelTemplate,
+      getEffectiveModelReasoningLevels,
+      applyReasoningLevelsToConfig,
+    };
+    return;
+  }
+
+  let zpullTimer = null;
+  const observer = new MutationObserver(() => {
+    if (zpullTimer) return;
+    zpullTimer = setTimeout(() => {
+      zpullTimer = null;
+      checkAndInject();
+    }, 250);
+  });
   observer.observe(document.body, { childList: true, subtree: true });
   checkAndInject();
 })();

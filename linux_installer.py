@@ -25,6 +25,7 @@ STORE = DATA_HOME / "zcode-model-puller-linux"
 STATE = STORE / "state.json"
 INJECTED_ENTRY = ("out", "renderer", "zcode-model-puller.js")
 THEME_ENTRY = ("out", "renderer", "zcode-theme-manager.js")
+STATS_ENTRY = ("out", "renderer", "zcode-token-stats.js")
 
 # Pin specific ASAR CLI releases to avoid breaking builds when npm's latest
 # release raises its Node.js minimum version. v4 needs Node >=22.12;
@@ -103,19 +104,18 @@ def theme_installed(asar: Path) -> bool:
     return has_entry(asar, THEME_ENTRY)
 
 
-def theme_up_to_date(asar: Path, expected: Path | None = None) -> bool:
-    """Compare the exact archived theme script with reviewed local source.
+def stats_installed(asar: Path) -> bool:
+    return has_entry(asar, STATS_ENTRY)
 
-    Unlike a filename-only check, this also supports future theme code updates
-    without blindly stacking modifications on main/preload.
-    """
-    expected = expected or HERE / "zcode-theme-manager.js"
+
+def entry_up_to_date(asar: Path, entry_parts: tuple[str, ...], expected: Path) -> bool:
+    """Compare an archived renderer script with local source by exact SHA-256."""
     if not expected.is_file():
         return False
     try:
         header = asar_header(asar)
         entry = header
-        for part in THEME_ENTRY:
+        for part in entry_parts:
             entry = entry["files"][part]
         if entry.get("unpacked"):
             return False
@@ -143,6 +143,21 @@ def theme_up_to_date(asar: Path, expected: Path | None = None) -> bool:
         return len(bundled) == size and hashlib.sha256(bundled).digest() == bytes.fromhex(sha256(expected))
     except (OSError, ValueError, TypeError, KeyError, OverflowError):
         return False
+
+
+def puller_up_to_date(asar: Path, expected: Path | None = None) -> bool:
+    """Compare the exact archived model puller script with reviewed local source."""
+    return entry_up_to_date(asar, INJECTED_ENTRY, expected or HERE / "zcode-model-puller.js")
+
+
+def theme_up_to_date(asar: Path, expected: Path | None = None) -> bool:
+    """Compare the exact archived theme script with reviewed local source."""
+    return entry_up_to_date(asar, THEME_ENTRY, expected or HERE / "zcode-theme-manager.js")
+
+
+def stats_up_to_date(asar: Path, expected: Path | None = None) -> bool:
+    """Compare the exact archived token telemetry script with reviewed local source."""
+    return entry_up_to_date(asar, STATS_ENTRY, expected or HERE / "zcode-token-stats.js")
 
 
 def ensure_expected_layout(asar: Path) -> None:
@@ -257,16 +272,19 @@ def prepare_injection(source: Path, unpacked: Path, stage: Path) -> tuple[Path, 
     script = HERE / "inject_tool.py"
     js_file = HERE / "zcode-model-puller.js"
     theme_file = HERE / "zcode-theme-manager.js"
-    if not script.is_file() or not js_file.is_file() or not theme_file.is_file():
-        raise FileNotFoundError("Missing injector, model puller, or theme manager asset")
+    stats_file = HERE / "zcode-token-stats.js"
+    if not script.is_file() or not js_file.is_file() or not theme_file.is_file() or not stats_file.is_file():
+        raise FileNotFoundError("Missing injector, model puller, theme manager, or token stats asset")
     patched = patch_injector(script.read_text(encoding="utf-8"))
     (tools_dir / "inject_tool.py").write_text(patched, encoding="utf-8")
     shutil.copy2(js_file, tools_dir / js_file.name)
     shutil.copy2(theme_file, tools_dir / theme_file.name)
+    shutil.copy2(stats_file, tools_dir / stats_file.name)
 
     env = dict(os.environ)
     env["ZCODE_PATH"] = str(stage / "ZCode")
     env["ZCODE_PULLER_ENABLE_THEME"] = "1"
+    env["ZCODE_PULLER_ENABLE_STATS"] = "1"
     pkg, runtime = active_asar_package(env)
     env["ZCODE_PULLER_ASAR_PACKAGE"] = pkg
     log(f"📦 Node {runtime}; pinned ASAR CLI: {pkg}")
@@ -274,8 +292,8 @@ def prepare_injection(source: Path, unpacked: Path, stage: Path) -> tuple[Path, 
     run([sys.executable, str(tools_dir / "inject_tool.py")], env=env)
 
     result = staged_resources / "app.asar"
-    if not injected(result) or not theme_up_to_date(result):
-        raise RuntimeError("Staged app.asar is missing the model puller or theme manager")
+    if not injected(result) or not puller_up_to_date(result) or not theme_up_to_date(result) or not stats_up_to_date(result):
+        raise RuntimeError("Staged app.asar is missing the current model puller, theme manager, or token stats module")
     if sha256(result) == sha256(source):
         raise RuntimeError("ASAR did not change")
     result_unpacked = staged_resources / "app.asar.unpacked"
@@ -347,6 +365,8 @@ def restore_files(backup_dir: Path, res: Path, allow_injected: bool = False) -> 
         raise RuntimeError("Backup missing or not a pristine ASAR")
     if theme_installed(original) and not allow_injected:
         raise RuntimeError("Refusing to restore a theme-injected backup")
+    if stats_installed(original) and not allow_injected:
+        raise RuntimeError("Refusing to restore a token-stats-injected backup")
     next_asar = res / "app.asar.puller-restore"
     next_unpack = res / "app.asar.unpacked.puller-restore"
     former_unpack = res / "app.asar.unpacked.puller-pre-restore"
@@ -414,7 +434,12 @@ def main() -> int:
     state = state_read()
 
     if args.command == "status":
-        log(f"ZCode: {app}\nModel puller: {'installed' if is_patched else 'not installed'}\nTheme manager: {'current' if theme_up_to_date(source) else ('outdated' if theme_installed(source) else 'not installed')}")
+        log(
+            f"ZCode: {app}\n"
+            f"Model puller: {'current' if puller_up_to_date(source) else ('outdated' if is_patched else 'not installed')}\n"
+            f"Theme manager: {'current' if theme_up_to_date(source) else ('outdated' if theme_installed(source) else 'not installed')}\n"
+            f"Token stats: {'current' if stats_up_to_date(source) else ('outdated' if stats_installed(source) else 'not installed')}"
+        )
         if state.get("installed_sha256"):
             log(f"Recorded ASAR: {'match' if sha256(source) == state['installed_sha256'] else 'changed'}")
         return 0
@@ -438,11 +463,11 @@ def main() -> int:
         log("✅ Exact pre-installation ZCode resources restored; your configuration is untouched")
         return 0
 
-    if is_patched and theme_up_to_date(source):
-        log("✅ Model puller and theme manager already installed; nothing to do.")
+    if is_patched and puller_up_to_date(source) and theme_up_to_date(source) and stats_up_to_date(source):
+        log("✅ Model puller, theme manager, and token stats already installed; nothing to do.")
         return 0
     if is_patched:
-        log("ℹ️ Upgrading existing model-puller injection to include theme manager using a staged repack")
+        log("ℹ️ Upgrading existing injection to latest model puller, theme manager, and token stats using a staged repack")
 
     for executable in ("python3", "node", "npx", "sudo"):
         if not shutil.which(executable):
@@ -459,7 +484,7 @@ def main() -> int:
         log("⚠️ Close ZCode completely now; replacing its resources requires sudo.")
         install_files(result_asar, result_unpack, resources)
 
-    if not injected(source) or not theme_up_to_date(source) or sha256(source) != injected_hash:
+    if not injected(source) or not puller_up_to_date(source) or not theme_up_to_date(source) or not stats_up_to_date(source) or sha256(source) != injected_hash:
         raise RuntimeError("Post-installation validation failed! See backup and restore instructions in LINUX.md")
     state_write({
         "target": str(app),

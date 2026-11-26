@@ -7,7 +7,9 @@ ZCode 自定义供应商模型自动拉取与同步工具
 - 支持一键还原 ZCode 软件至原版
 """
 
+import argparse
 import os
+import re
 import sys
 import json
 import time
@@ -149,11 +151,31 @@ def provider_model_ids(pcfg):
     return ids
 
 
-def add_models_to_rule(config_data, rule, new_models):
+def parse_reasoning_levels(raw):
+    """解析并校验逗号/空格分隔的推理等级列表。"""
+    if not raw:
+        return None
+    items = raw if isinstance(raw, (list, tuple)) else re.split(r"[,，\s]+", str(raw))
+    out = []
+    seen = set()
+    for item in items:
+        tok = str(item or "").strip().lower()
+        if not tok:
+            continue
+        if not re.match(r"^[a-z0-9_-]{1,24}$", tok):
+            raise ValueError(f"非法推理等级标识: {tok!r}")
+        if tok not in seen:
+            seen.add(tok)
+            out.append(tok)
+    return out or None
+
+
+def add_models_to_rule(config_data, rule, new_models, reasoning_levels=None):
     """
     把新模型写入供应商规则。
-    只做最小改动：追加 personalModelIds / modelOrder；
-    模型规则条目直接复制同供应商已有条目的 config，保证 strict 校验一定通过。
+    - 追加 personalModelIds / modelOrder；
+    - 复制同供应商已有条目的 config（剥离 enabled=False 避免新模型被禁用）；
+    - 若指定 reasoning_levels，则写入 optionSpecs.reasoningLevel.values（遵循智能/手动互斥约束）。
     """
     pcfg = rule.setdefault("config", {})
     personal = list(pcfg.get("personalModelIds") or [])
@@ -168,26 +190,51 @@ def add_models_to_rule(config_data, rule, new_models):
 
     mcr = config_data.setdefault("config", {}).setdefault("modelConfigRules", {})
     rules = mcr.setdefault("providerModelRules", [])
-    mcr.setdefault("manualProviderModelRules", [])
+    manual_rules = mcr.setdefault("manualProviderModelRules", [])
+    provider_id = rule.get("providerId")
 
     siblings = [r for r in rules
-                if isinstance(r, dict) and r.get("providerId") == rule.get("providerId") and r.get("config")]
-    if not siblings:
-        return
-    template = json.loads(json.dumps(siblings[-1]["config"]))
-    declared = {r.get("modelId") for r in rules
-                if isinstance(r, dict) and r.get("providerId") == rule.get("providerId")}
+                if isinstance(r, dict) and r.get("providerId") == provider_id and r.get("config")]
+    template = json.loads(json.dumps(siblings[-1]["config"])) if siblings else {}
+    if template.get("enabled") is False:
+        template.pop("enabled", None)
+
+    declared = {
+        r.get("modelId")
+        for arr in (rules, manual_rules)
+        for r in arr
+        if isinstance(r, dict) and r.get("providerId") == provider_id
+    }
     for mid in new_models:
-        if mid in declared:
-            continue
-        rules.append({
-            "modelId": mid,
-            "providerId": rule.get("providerId"),
-            "config": json.loads(json.dumps(template)),
-        })
+        if mid not in declared and template:
+            rules.append({
+                "modelId": mid,
+                "providerId": provider_id,
+                "config": json.loads(json.dumps(template)),
+            })
+            declared.add(mid)
+
+    clean_levels = parse_reasoning_levels(reasoning_levels)
+    if clean_levels:
+        for mid in new_models:
+            manual = next(
+                (r for r in manual_rules if isinstance(r, dict) and r.get("providerId") == provider_id and r.get("modelId") == mid),
+                None,
+            )
+            if manual is not None:
+                manual.setdefault("config", {}).setdefault("optionSpecs", {}).setdefault("reasoningLevel", {})["values"] = list(clean_levels)
+                continue
+            smart = next(
+                (r for r in rules if isinstance(r, dict) and r.get("providerId") == provider_id and r.get("modelId") == mid),
+                None,
+            )
+            if smart is None:
+                smart = {"modelId": mid, "providerId": provider_id, "config": {}}
+                rules.append(smart)
+            smart.setdefault("config", {}).setdefault("optionSpecs", {}).setdefault("reasoningLevel", {})["values"] = list(clean_levels)
 
 
-def sync_cli():
+def sync_cli(reasoning_levels=None):
     print("=" * 60)
     print("🤖 ZCode 自定义模型供应商 - 模型自动同步工具")
     print("=" * 60)
@@ -251,7 +298,7 @@ def sync_cli():
             for m in new_models:
                 print(f"    + {m}")
 
-            add_models_to_rule(cfg, rule, new_models)
+            add_models_to_rule(cfg, rule, new_models, reasoning_levels=reasoning_levels)
             total_added += len(new_models)
         else:
             print("  👍 所有获取到的模型均已存在，无需添加。")
@@ -265,4 +312,7 @@ def sync_cli():
 
 
 if __name__ == "__main__":
-    sync_cli()
+    parser = argparse.ArgumentParser(description="ZCode 自定义模型供应商同步工具")
+    parser.add_argument("--reasoning-levels", default=None, help="为新模型写入逗号分隔的推理等级，例如 none,low,medium,high,xhigh")
+    args = parser.parse_args()
+    sync_cli(reasoning_levels=parse_reasoning_levels(args.reasoning_levels))

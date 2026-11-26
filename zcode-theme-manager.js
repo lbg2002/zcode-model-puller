@@ -1,14 +1,15 @@
 /**
- * ZCode Theme Manager - Chinese Classical Aesthetics & Line-Art Edition (v2.0.0)
- * Opt-in, renderer-only Chinese theme overlays, traditional白描 line-art drawings,
- * corner fretwork ornaments, custom slots, and JSON import/export.
+ * ZCode Theme Manager - Glaze Porcelain & Chinese Classical Aesthetics Edition (v3.0.0)
+ * Integrates dsh-glaze-theme (16 OKLCH Morandi palettes, 6 Oriental master presets,
+ * panoramic canvas textures, seamless/deep/layered sidebar tones, composer/bubble/thinking
+ * craft styles, 0% idle GPU) alongside the 10 classic Chinese presets &白描 line-art.
  * Preserves the official theme preference and does not access provider data.
  * MIT. Part of lbg2002/zcode-model-puller Linux extension.
  */
 (() => {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  const VERSION = '2.0.0';
+  const VERSION = '3.0.0';
   const STORAGE_KEY = 'zcode-puller-theme-v1';
   const SLOTS_STORAGE_KEY = 'zcode-puller-theme-slots-v1';
   const LEGACY_COLOR_KEYS = ['background', 'sidebar', 'panel', 'card', 'foreground', 'accent', 'border'];
@@ -40,7 +41,7 @@
     'paper': 'xuan-zhi-shu-juan',
   });
 
-  // 100% Classical Chinese Aesthetic Presets (6 Dark + 4 Light)
+  // 100% Classical Chinese Aesthetic Presets (6 Dark + 4 Light) - Keys preserved for backward compatibility
   const PRESETS = Object.freeze({
     'mo-yun-han-xiang': {
       name: '墨韵寒香',
@@ -283,6 +284,415 @@
       },
     },
   });
+
+  /* ═══ dsh-glaze-theme ("瓷釉") 16 OKLCH Palettes & 6 Oriental Master Presets ═══ */
+  const GLAZE_PALETTES = Object.freeze({
+    ripple: {
+      zh: '天青', en: 'Ripple', poem: '雨过天青云破处',
+      accentL: 'oklch(48% 0.13 196)', accentD: 'oklch(75% 0.125 195)', morandi: '82, 162, 174',
+      bgL: 'oklch(95.6% 0.019 194)', bgD: 'oklch(20% 0.02 195)',
+      txL: 'oklch(24% 0.022 195)', txD: 'oklch(96% 0.01 195)',
+      sfL: 'oklch(93.4% 0.023 194)', sfD: 'oklch(28% 0.02 195)',
+      sf2L: 'oklch(90.6% 0.026 196)', sf2D: 'oklch(38% 0.02 195)',
+      sbL: 'oklch(92.2% 0.025 195)', sbD: 'oklch(16.2% 0.022 195)', sbDeep: 'oklch(17% 0.024 198)',
+      motionL: ['oklch(65% 0.145 196)', 'oklch(65% 0.14 236)', 'oklch(67% 0.135 160)'],
+      motionD: ['oklch(75% 0.125 195)', 'oklch(76% 0.14 230)', 'oklch(77% 0.12 162)'],
+    },
+    mist: {
+      zh: '黛蓝', en: 'Mist', poem: '山色有无中',
+      accentL: 'oklch(48% 0.11 242)', accentD: 'oklch(73% 0.125 240)', morandi: '120, 152, 184',
+      bgL: 'oklch(95.6% 0.018 238)', bgD: 'oklch(28% 0.02 240)',
+      txL: 'oklch(24% 0.022 240)', txD: 'oklch(96% 0.01 240)',
+      sfL: 'oklch(93.4% 0.022 238)', sfD: 'oklch(34% 0.02 240)',
+      sf2L: 'oklch(90.6% 0.025 240)', sf2D: 'oklch(40% 0.02 240)',
+      sbL: 'oklch(92.4% 0.024 238)', sbD: 'oklch(22.5% 0.022 240)', sbDeep: 'oklch(20% 0.022 240)',
+      motionL: ['oklch(64% 0.145 240)', 'oklch(66% 0.135 200)', 'oklch(66% 0.125 288)'],
+      motionD: ['oklch(72% 0.125 240)', 'oklch(74% 0.13 205)', 'oklch(74% 0.115 280)'],
+    },
+    cinnabar: {
+      zh: '朱砂', en: 'Cinnabar', poem: '日出江花红胜火',
+      accentL: 'oklch(50% 0.185 26)', accentD: 'oklch(73% 0.14 26)', morandi: '208, 92, 82',
+      bgL: 'oklch(95.8% 0.017 34)', bgD: 'oklch(28% 0.02 25)',
+      txL: 'oklch(24% 0.022 25)', txD: 'oklch(96% 0.01 25)',
+      sfL: 'oklch(93.6% 0.021 32)', sfD: 'oklch(34% 0.02 25)',
+      sf2L: 'oklch(90.8% 0.024 30)', sf2D: 'oklch(40% 0.02 25)',
+      sbL: 'oklch(92.5% 0.023 32)', sbD: 'oklch(22.5% 0.022 25)', sbDeep: 'oklch(20% 0.024 25)',
+      motionL: ['oklch(64% 0.19 26)', 'oklch(71% 0.155 72)', 'oklch(66% 0.16 346)'],
+      motionD: ['oklch(72% 0.135 26)', 'oklch(76% 0.14 68)', 'oklch(73% 0.135 348)'],
+    },
+    petal: {
+      zh: '桃夭', en: 'Petal', poem: '灼灼其华',
+      accentL: 'oklch(50% 0.195 352)', accentD: 'oklch(75% 0.18 350)', morandi: '222, 128, 152',
+      bgL: 'oklch(96.0% 0.018 352)', bgD: 'oklch(28% 0.02 350)',
+      txL: 'oklch(24% 0.022 354)', txD: 'oklch(98% 0.01 350)',
+      sfL: 'oklch(93.8% 0.023 352)', sfD: 'oklch(34% 0.02 350)',
+      sf2L: 'oklch(91.0% 0.026 352)', sf2D: 'oklch(40% 0.02 350)',
+      sbL: 'oklch(92.6% 0.025 352)', sbD: 'oklch(22.5% 0.022 350)', sbDeep: 'oklch(20.5% 0.024 350)',
+      motionL: ['oklch(66% 0.19 352)', 'oklch(66% 0.145 308)', 'oklch(69% 0.15 28)'],
+      motionD: ['oklch(75% 0.18 350)', 'oklch(75% 0.14 310)', 'oklch(76% 0.14 24)'],
+    },
+    sage: {
+      zh: '竹青', en: 'Sage', poem: '绿竹猗猗',
+      accentL: 'oklch(47.5% 0.118 118)', accentD: 'oklch(72.5% 0.125 116)', morandi: '132, 154, 86',
+      bgL: 'oklch(95.8% 0.019 116)', bgD: 'oklch(20% 0.019 113)',
+      txL: 'oklch(24% 0.022 116)', txD: 'oklch(96% 0.011 118)',
+      sfL: 'oklch(93.6% 0.022 115)', sfD: 'oklch(27.9% 0.02 116)',
+      sf2L: 'oklch(90.8% 0.025 115)', sf2D: 'oklch(34% 0.03 116)',
+      sbL: 'oklch(92.4% 0.024 115)', sbD: 'oklch(16.2% 0.021 115)', sbDeep: 'oklch(17.5% 0.022 115)',
+      motionL: ['oklch(65% 0.145 118)', 'oklch(70% 0.145 78)', 'oklch(65% 0.125 162)'],
+      motionD: ['oklch(72.5% 0.125 116)', 'oklch(73% 0.13 82)', 'oklch(72% 0.115 156)'],
+    },
+    stone: {
+      zh: '赭石', en: 'Stone', poem: '秋山敛余照',
+      accentL: 'oklch(48% 0.09 28)', accentD: 'oklch(75% 0.125 30)', morandi: '176, 138, 126',
+      bgL: 'oklch(95.6% 0.017 34)', bgD: 'oklch(20.1% 0.019 30)',
+      txL: 'oklch(24% 0.022 29)', txD: 'oklch(95.9% 0.01 25)',
+      sfL: 'oklch(93.5% 0.020 34)', sfD: 'oklch(27.9% 0.02 28)',
+      sf2L: 'oklch(90.6% 0.022 34)', sf2D: 'oklch(33.9% 0.03 28)',
+      sbL: 'oklch(92.2% 0.021 34)', sbD: 'oklch(16.4% 0.02 30)', sbDeep: 'oklch(18% 0.02 30)',
+      motionL: ['oklch(64% 0.125 28)', 'oklch(68% 0.13 62)', 'oklch(64% 0.115 352)'],
+      motionD: ['oklch(75% 0.125 30)', 'oklch(76% 0.13 62)', 'oklch(74% 0.12 355)'],
+    },
+    lapis: {
+      zh: '青金', en: 'Lapis', poem: '碧海青天夜夜心',
+      accentL: 'oklch(48% 0.15 256)', accentD: 'oklch(74% 0.115 255)', morandi: '68, 114, 184',
+      bgL: 'oklch(95.7% 0.017 244)', bgD: 'oklch(23.1% 0.019 249)',
+      txL: 'oklch(23% 0.022 249)', txD: 'oklch(96.1% 0.008 237)',
+      sfL: 'oklch(93.5% 0.021 244)', sfD: 'oklch(30.1% 0.022 251)',
+      sf2L: 'oklch(90.6% 0.025 245)', sf2D: 'oklch(35.9% 0.025 251)',
+      sbL: 'oklch(92.4% 0.023 245)', sbD: 'oklch(18.5% 0.022 250)', sbDeep: 'oklch(18% 0.026 252)',
+      motionL: ['oklch(62% 0.175 256)', 'oklch(65% 0.145 200)', 'oklch(70% 0.145 72)'],
+      motionD: ['oklch(74% 0.115 255)', 'oklch(75% 0.12 204)', 'oklch(76% 0.115 72)'],
+    },
+    amber: {
+      zh: '琥珀', en: 'Amber', poem: '玉碗盛来琥珀光',
+      accentL: 'oklch(48.5% 0.135 66)', accentD: 'oklch(78% 0.12 70)', morandi: '184, 126, 48',
+      bgL: 'oklch(96.0% 0.020 76)', bgD: 'oklch(26% 0.018 60)',
+      txL: 'oklch(24% 0.022 72)', txD: 'oklch(95% 0.008 70)',
+      sfL: 'oklch(93.8% 0.024 76)', sfD: 'oklch(32% 0.020 60)',
+      sf2L: 'oklch(91.0% 0.027 74)', sf2D: 'oklch(38% 0.022 60)',
+      sbL: 'oklch(92.6% 0.025 75)', sbD: 'oklch(21% 0.02 60)', sbDeep: 'oklch(20% 0.022 55)',
+      motionL: ['oklch(68% 0.165 72)', 'oklch(65% 0.16 36)', 'oklch(68% 0.14 108)'],
+      motionD: ['oklch(78% 0.12 70)', 'oklch(77% 0.125 38)', 'oklch(78% 0.115 104)'],
+    },
+    aurora: {
+      zh: '落霞', en: 'Afterglow', poem: '落霞与孤鹜齐飞',
+      accentL: 'oklch(48.5% 0.155 48)', accentD: 'oklch(80% 0.135 68)', morandi: '212, 138, 86',
+      bgL: 'oklch(95.9% 0.019 62)', bgD: 'oklch(24.5% 0.008 70)',
+      txL: 'oklch(24% 0.018 64)', txD: 'oklch(95% 0.005 72)',
+      sfL: 'oklch(93.7% 0.023 58)', sfD: 'oklch(30.5% 0.01 70)',
+      sf2L: 'oklch(90.9% 0.026 56)', sf2D: 'oklch(36.5% 0.012 70)',
+      sbL: 'oklch(92.5% 0.024 58)', sbD: 'oklch(19.5% 0.012 70)', sbDeep: 'oklch(19% 0.014 68)',
+      motionL: ['oklch(68% 0.175 44)', 'oklch(65% 0.165 344)', 'oklch(66% 0.13 212)'],
+      motionD: ['oklch(79% 0.135 52)', 'oklch(77% 0.135 348)', 'oklch(76% 0.115 210)'],
+    },
+    lavender: {
+      zh: '青莲', en: 'Lavender', poem: '清水出芙蓉',
+      accentL: 'oklch(49% 0.14 295)', accentD: 'oklch(75% 0.12 295)', morandi: '154, 128, 192',
+      bgL: 'oklch(95.8% 0.019 294)', bgD: 'oklch(26% 0.02 295)',
+      txL: 'oklch(24% 0.022 295)', txD: 'oklch(96% 0.012 295)',
+      sfL: 'oklch(93.6% 0.023 294)', sfD: 'oklch(32% 0.022 295)',
+      sf2L: 'oklch(90.8% 0.026 294)', sf2D: 'oklch(38% 0.024 295)',
+      sbL: 'oklch(92.4% 0.024 294)', sbD: 'oklch(21% 0.022 295)', sbDeep: 'oklch(20% 0.024 295)',
+      motionL: ['oklch(64% 0.155 295)', 'oklch(65% 0.135 245)', 'oklch(66% 0.155 334)'],
+      motionD: ['oklch(75% 0.12 295)', 'oklch(75% 0.115 250)', 'oklch(76% 0.13 332)'],
+    },
+    lanting: {
+      zh: '兰亭', en: 'Lanting', poem: '茂林修竹 · 墨韵生香',
+      accentL: 'oklch(48% 0.155 27)', accentD: 'oklch(73% 0.14 35)', morandi: '164, 126, 98',
+      bgL: 'oklch(95.8% 0.020 82)', bgD: 'oklch(21.5% 0.012 250)',
+      txL: 'oklch(23% 0.018 65)', txD: 'oklch(95.5% 0.01 85)',
+      sfL: 'oklch(93.4% 0.024 80)', sfD: 'oklch(28% 0.014 248)',
+      sf2L: 'oklch(90.6% 0.027 78)', sf2D: 'oklch(34% 0.015 248)',
+      sbL: 'oklch(92.2% 0.025 80)', sbD: 'oklch(17.5% 0.014 250)', sbDeep: 'oklch(18.5% 0.015 55)',
+      motionL: ['oklch(64% 0.18 28)', 'oklch(63% 0.12 215)', 'oklch(65% 0.13 150)'],
+      motionD: ['oklch(73% 0.14 35)', 'oklch(74% 0.115 215)', 'oklch(72% 0.105 155)'],
+    },
+    qianli: {
+      zh: '千里', en: 'Qianli', poem: '青绿设色 · 江山如画',
+      accentL: 'oklch(47.5% 0.125 174)', accentD: 'oklch(75% 0.125 176)', morandi: '68, 148, 136',
+      bgL: 'oklch(95.6% 0.020 158)', bgD: 'oklch(21% 0.024 195)',
+      txL: 'oklch(23% 0.022 180)', txD: 'oklch(95.5% 0.01 170)',
+      sfL: 'oklch(93.3% 0.024 162)', sfD: 'oklch(28% 0.025 196)',
+      sf2L: 'oklch(90.4% 0.027 166)', sf2D: 'oklch(35% 0.026 196)',
+      sbL: 'oklch(92.0% 0.025 164)', sbD: 'oklch(16.8% 0.025 198)', sbDeep: 'oklch(18.5% 0.028 215)',
+      motionL: ['oklch(64% 0.16 166)', 'oklch(63% 0.16 238)', 'oklch(68% 0.15 74)'],
+      motionD: ['oklch(75% 0.125 170)', 'oklch(74% 0.13 235)', 'oklch(76% 0.115 74)'],
+    },
+    dunhuang: {
+      zh: '敦煌', en: 'Dunhuang', poem: '飞天壁画 · 岩彩泥金',
+      accentL: 'oklch(48.5% 0.15 38)', accentD: 'oklch(76% 0.135 52)', morandi: '198, 126, 68',
+      bgL: 'oklch(95.6% 0.022 72)', bgD: 'oklch(22% 0.02 45)',
+      txL: 'oklch(24% 0.025 45)', txD: 'oklch(95.5% 0.012 78)',
+      sfL: 'oklch(93.3% 0.026 70)', sfD: 'oklch(29% 0.022 45)',
+      sf2L: 'oklch(90.4% 0.028 68)', sf2D: 'oklch(35.5% 0.024 46)',
+      sbL: 'oklch(92.0% 0.026 69)', sbD: 'oklch(17.8% 0.022 44)', sbDeep: 'oklch(19.5% 0.026 38)',
+      motionL: ['oklch(65% 0.18 36)', 'oklch(65% 0.15 188)', 'oklch(70% 0.15 78)'],
+      motionD: ['oklch(76% 0.135 42)', 'oklch(74% 0.125 190)', 'oklch(78% 0.125 78)'],
+    },
+    zijin: {
+      zh: '丹宸', en: 'Imperial', poem: '紫禁宫墙 · 朱漆赤金',
+      accentL: 'oklch(48% 0.18 26)', accentD: 'oklch(74% 0.145 34)', morandi: '186, 78, 66',
+      bgL: 'oklch(95.8% 0.018 55)', bgD: 'oklch(21% 0.02 24)',
+      txL: 'oklch(23% 0.022 25)', txD: 'oklch(95.5% 0.01 65)',
+      sfL: 'oklch(93.5% 0.022 48)', sfD: 'oklch(28% 0.022 24)',
+      sf2L: 'oklch(90.6% 0.025 44)', sf2D: 'oklch(34.5% 0.024 25)',
+      sbL: 'oklch(92.2% 0.023 46)', sbD: 'oklch(16.8% 0.022 24)', sbDeep: 'oklch(21% 0.042 24)',
+      motionL: ['oklch(63% 0.20 26)', 'oklch(70% 0.16 76)', 'oklch(63% 0.15 235)'],
+      motionD: ['oklch(74% 0.145 30)', 'oklch(78% 0.13 74)', 'oklch(73% 0.12 232)'],
+    },
+    tingzhu: {
+      zh: '听竹', en: 'Bamboo', poem: '江南烟雨 · 苍竹素绢',
+      accentL: 'oklch(48% 0.125 144)', accentD: 'oklch(74% 0.125 142)', morandi: '88, 152, 114',
+      bgL: 'oklch(95.8% 0.019 145)', bgD: 'oklch(21% 0.02 148)',
+      txL: 'oklch(23% 0.022 145)', txD: 'oklch(95.5% 0.01 142)',
+      sfL: 'oklch(93.5% 0.023 144)', sfD: 'oklch(28% 0.022 148)',
+      sf2L: 'oklch(90.6% 0.026 144)', sf2D: 'oklch(34.5% 0.024 148)',
+      sbL: 'oklch(92.2% 0.024 144)', sbD: 'oklch(16.8% 0.022 148)', sbDeep: 'oklch(18.2% 0.024 148)',
+      motionL: ['oklch(65% 0.16 144)', 'oklch(65% 0.13 206)', 'oklch(68% 0.13 62)'],
+      motionD: ['oklch(74% 0.125 144)', 'oklch(74% 0.115 204)', 'oklch(76% 0.11 66)'],
+    },
+    ruyao: {
+      zh: '汝窑', en: 'Ruyao', poem: '天青铁足 · 宋韵极简',
+      accentL: 'oklch(48% 0.105 206)', accentD: 'oklch(75% 0.11 205)', morandi: '102, 154, 168',
+      bgL: 'oklch(95.6% 0.020 202)', bgD: 'oklch(21.5% 0.018 212)',
+      txL: 'oklch(24% 0.020 210)', txD: 'oklch(95.5% 0.008 205)',
+      sfL: 'oklch(93.4% 0.024 202)', sfD: 'oklch(28.5% 0.02 212)',
+      sf2L: 'oklch(90.6% 0.026 202)', sf2D: 'oklch(35% 0.022 212)',
+      sbL: 'oklch(92.0% 0.024 202)', sbD: 'oklch(17.2% 0.018 212)', sbDeep: 'oklch(18.8% 0.02 215)',
+      motionL: ['oklch(66% 0.13 202)', 'oklch(67% 0.13 352)', 'oklch(66% 0.12 172)'],
+      motionD: ['oklch(75% 0.11 204)', 'oklch(75% 0.105 352)', 'oklch(75% 0.105 174)'],
+    },
+  });
+
+  const GLAZE_TO_CLASSIC_PRESET = Object.freeze({
+    ripple: 'jiang-nan-yan-yu',
+    mist: 'mo-yun-han-xiang',
+    cinnabar: 'zi-jin-zhu-qiang',
+    petal: 'zi-jin-zhu-qiang',
+    sage: 'song-yan-chen-xiang',
+    stone: 'dun-huang-fei-tian',
+    lapis: 'qing-hua-ci-ying',
+    amber: 'dun-huang-fei-tian',
+    aurora: 'dun-huang-fei-tian',
+    lavender: 'jiang-nan-yan-yu',
+    lanting: 'xuan-zhi-shu-juan',
+    qianli: 'qian-li-jiang-shan',
+    dunhuang: 'dun-huang-fei-tian',
+    zijin: 'zi-jin-zhu-qiang',
+    tingzhu: 'yu-lu-ming-cha',
+    ruyao: 'ru-yao-tian-qing',
+  });
+
+  const GLAZE_MASTER_PRESETS = Object.freeze({
+    lanting: {
+      id: 'lanting',
+      name: '兰亭水墨',
+      desc: '沉檀深栏 · 宣纸素笺 · 墨卷朱批楷书',
+      variant: 'lanting',
+      sidebarTone: 'deep',
+      canvasPattern: 'xuan-paper',
+      thinkingStyle: 'scroll-note',
+      thinkingKaiti: true,
+      composerStyle: 'xuan-scroll',
+      sendButtonStyle: 'seal',
+      bubbleStyle: 'letter-paper',
+      font: 'kai',
+      pattern: 'mei-zhu',
+      ornament: 'hui-wen',
+    },
+    qianli: {
+      id: 'qianli',
+      name: '千里江山',
+      desc: '无界长卷 · 青绿泥金 · 竹简经折',
+      variant: 'qianli',
+      sidebarTone: 'seamless',
+      canvasPattern: 'landscape',
+      thinkingStyle: 'bamboo-slip',
+      thinkingKaiti: true,
+      composerStyle: 'xuan-scroll',
+      sendButtonStyle: 'jade-pill',
+      bubbleStyle: 'glaze',
+      font: 'serif',
+      pattern: 'shan-shui',
+      ornament: 'hui-wen',
+    },
+    dunhuang: {
+      id: 'dunhuang',
+      name: '敦煌飞天',
+      desc: '岩彩流金 · 祥云瑞霭 · 文武双线框',
+      variant: 'dunhuang',
+      sidebarTone: 'layered',
+      canvasPattern: 'cloud',
+      thinkingStyle: 'scroll-note',
+      thinkingKaiti: false,
+      composerStyle: 'imperial-seal',
+      sendButtonStyle: 'seal',
+      bubbleStyle: 'letter-paper',
+      font: 'serif',
+      pattern: 'xiang-yun',
+      ornament: 'hui-wen',
+    },
+    zijin: {
+      id: 'zijin',
+      name: '紫禁丹宸',
+      desc: '朱漆深栏 · 宫格窗棂 · 朱印方章',
+      variant: 'zijin',
+      sidebarTone: 'deep',
+      canvasPattern: 'lattice',
+      thinkingStyle: 'scroll-note',
+      thinkingKaiti: false,
+      composerStyle: 'imperial-seal',
+      sendButtonStyle: 'seal',
+      bubbleStyle: 'letter-paper',
+      font: 'serif',
+      pattern: 'chuang-hua',
+      ornament: 'hui-wen',
+    },
+    tingzhu: {
+      id: 'tingzhu',
+      name: '江南听竹',
+      desc: '无界烟雨 · 苍竹远山 · 水墨细框',
+      variant: 'tingzhu',
+      sidebarTone: 'seamless',
+      canvasPattern: 'landscape',
+      thinkingStyle: 'bamboo-slip',
+      thinkingKaiti: true,
+      composerStyle: 'porcelain',
+      sendButtonStyle: 'jade-pill',
+      bubbleStyle: 'ink-outline',
+      font: 'kai',
+      pattern: 'shui-bo',
+      ornament: 'shuang-xian',
+    },
+    ruyao: {
+      id: 'ruyao',
+      name: '宋韵汝窑',
+      desc: '无界天青 · 冰裂开片 · 极简禅意',
+      variant: 'ruyao',
+      sidebarTone: 'seamless',
+      canvasPattern: 'lattice',
+      thinkingStyle: 'zen-line',
+      thinkingKaiti: false,
+      composerStyle: 'porcelain',
+      sendButtonStyle: 'jade-pill',
+      bubbleStyle: 'glaze',
+      font: 'serif',
+      pattern: 'chuang-hua',
+      ornament: 'shuang-xian',
+    },
+  });
+
+  const ENGINES = Object.freeze(['classic', 'glaze']);
+  const GLAZE_MODES = Object.freeze(['dark', 'light']);
+  const SIDEBAR_TONES = Object.freeze({
+    layered: { name: '分明书案', desc: '经典双栏层次，带柔和分隔线' },
+    deep: { name: '沉檀深栏', desc: '深邃沉稳侧栏，衬托亮/暗对话区' },
+    seamless: { name: '无界通透', desc: '侧栏与对话区底纹全贯通，浑然一体' },
+  });
+  const CANVAS_PATTERNS = Object.freeze({
+    ambience: { name: '四隅流光', desc: '静谧瓷釉多向柔光晕染（0% 空载 GPU）' },
+    'xuan-paper': { name: '宣纸洒金', desc: '淡雅宣纸横纹与金箔微点' },
+    landscape: { name: '远山含黛', desc: '底部层峦叠嶂静态山水剪影' },
+    lattice: { name: '宋锦冰裂', desc: '雅致几何窗格与宋瓷开片纹' },
+    cloud: { name: '祥云瑞霭', desc: '敦煌古卷流云纹饰' },
+    none: { name: '纯净素色', desc: '关闭全景底纹，保留纯色桌面' },
+  });
+  const SURFACE_MODES = Object.freeze({
+    glaze: { name: '瓷釉零模糊', desc: '零显卡开销 · 1px 高光与柔影（推荐）' },
+    frosted: { name: '轻雾毛玻璃', desc: '侧栏与输入卡启用静态毛玻璃通透质感' },
+  });
+  const COMPOSER_STYLES = Object.freeze({
+    native: { name: '官方原貌', desc: '保持 ZCode 原生输入框样式' },
+    porcelain: { name: '温润瓷砚', desc: '柔光瓷边与淡雅环晕' },
+    'xuan-scroll': { name: '花笺四角', desc: '文人花笺四隅直角装裱线' },
+    'imperial-seal': { name: '文武双线', desc: '古籍善本双线边框' },
+    'floating-jade': { name: '悬浮流云', desc: '大圆角悬浮玉石质感' },
+  });
+  const SEND_BUTTON_STYLES = Object.freeze({
+    round: { name: '圆融明珠' },
+    seal: { name: '朱印方章' },
+    'jade-pill': { name: '温玉圆方' },
+  });
+  const BUBBLE_STYLES = Object.freeze({
+    glaze: { name: '瓷釉柔框' },
+    'letter-paper': { name: '素笺批注' },
+    'ink-outline': { name: '水墨细框' },
+  });
+  const THINKING_STYLES = Object.freeze({
+    native: { name: '官方原生' },
+    'scroll-note': { name: '墨卷朱批' },
+    'bamboo-slip': { name: '竹简经折' },
+    'zen-line': { name: '极简禅意' },
+  });
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function oklchToHex(spec) {
+    const m = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)\s*\)/i.exec(String(spec || ''));
+    if (!m) return '#808080';
+    const L = Number(m[1]) / 100;
+    const C = Number(m[2]);
+    const H = (Number(m[3]) * Math.PI) / 180;
+    const a = C * Math.cos(H);
+    const b = C * Math.sin(H);
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_;
+    const mc = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+    const lr = clamp01(+4.0767416621 * l - 3.3077115913 * mc + 0.2309699292 * s);
+    const lg = clamp01(-1.2684380046 * l + 2.6097574011 * mc - 0.3413193965 * s);
+    const lb = clamp01(-0.0041960863 * l - 0.7034186147 * mc + 1.7076147010 * s);
+    const compand = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055);
+    const toHex = (c) => Math.round(clamp01(compand(c)) * 255).toString(16).padStart(2, '0').toUpperCase();
+    return `#${toHex(lr)}${toHex(lg)}${toHex(lb)}`;
+  }
+
+  function glazeColorsFor(variantId, mode) {
+    const p = GLAZE_PALETTES[variantId] || GLAZE_PALETTES.ripple;
+    const dark = mode !== 'light';
+    const bg = oklchToHex(dark ? p.bgD : p.bgL);
+    const sb = oklchToHex(dark ? p.sbD : p.sbL);
+    const sf = oklchToHex(dark ? p.sfD : p.sfL);
+    const sf2 = oklchToHex(dark ? p.sf2D : p.sf2L);
+    const tx = oklchToHex(dark ? p.txD : p.txL);
+    const ac = oklchToHex(dark ? p.accentD : p.accentL);
+    const motion = dark ? p.motionD : p.motionL;
+    const m1 = oklchToHex(motion[0]);
+    const m2 = oklchToHex(motion[1]);
+    const m3 = oklchToHex(motion[2]);
+    const [mr, mg, mb] = p.morandi.split(',').map((x) => Number(x.trim()));
+    const blend = (c, base, w) => {
+      const p1 = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      const p2 = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16));
+      return (
+        '#' +
+        [0, 1, 2]
+          .map((i) => Math.round(p1[i] * w + p2[i] * (1 - w)).toString(16).padStart(2, '0').toUpperCase())
+          .join('')
+      );
+    };
+    const morandiHex = '#' + [mr, mg, mb].map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0').toUpperCase()).join('');
+    return {
+      background: bg,
+      sidebar: sb,
+      panel: sf,
+      card: dark ? sf : blend('#FFFFFF', sf, 0.72),
+      foreground: tx,
+      accent: ac,
+      border: blend(morandiHex, bg, dark ? 0.34 : 0.38),
+      keyword: m1,
+      function: m2,
+      string: m3,
+      comment: blend(tx, bg, 0.45),
+      selection: blend(ac, bg, dark ? 0.28 : 0.22),
+      cursor: tx,
+    };
+  }
 
   // Traditional Chinese Line-Art Drawings (白描勾勒意境画)
   const PATTERNS = Object.freeze({
@@ -532,6 +942,18 @@
     if (Object.prototype.hasOwnProperty.call(LEGACY_PRESET_MAP, id)) return LEGACY_PRESET_MAP[id];
     return null;
   };
+
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function cleanBrandName(val) {
+    if (val === undefined) return '';
+    if (typeof val !== 'string') return null;
+    if (/[<>]/.test(val)) return null;
+    return val.replace(/[\r\n\0]/g, ' ').trim().slice(0, 40);
+  }
+
   const clone = (p) => ({
     preset: p.preset,
     custom: Boolean(p.custom),
@@ -539,6 +961,20 @@
     ink: p.ink || 'medium',
     ornament: p.ornament || PRESETS[p.preset]?.ornament || 'hui-wen',
     font: p.font || 'sans',
+    engine: p.engine === 'glaze' ? 'glaze' : 'classic',
+    glazeVariant: p.glazeVariant || '',
+    glazeMode: p.glazeMode === 'light' ? 'light' : 'dark',
+    glazeMaster: p.glazeMaster || '',
+    sidebarTone: hasOwn(SIDEBAR_TONES, p.sidebarTone) ? p.sidebarTone : 'layered',
+    canvasPattern: hasOwn(CANVAS_PATTERNS, p.canvasPattern) ? p.canvasPattern : 'none',
+    surfaceMode: hasOwn(SURFACE_MODES, p.surfaceMode) ? p.surfaceMode : 'glaze',
+    composerStyle: hasOwn(COMPOSER_STYLES, p.composerStyle) ? p.composerStyle : 'native',
+    composerOpacity: Number.isFinite(Number(p.composerOpacity)) ? Math.max(50, Math.min(100, Math.round(Number(p.composerOpacity)))) : 92,
+    sendButtonStyle: hasOwn(SEND_BUTTON_STYLES, p.sendButtonStyle) ? p.sendButtonStyle : 'round',
+    bubbleStyle: hasOwn(BUBBLE_STYLES, p.bubbleStyle) ? p.bubbleStyle : 'glaze',
+    thinkingStyle: hasOwn(THINKING_STYLES, p.thinkingStyle) ? p.thinkingStyle : 'native',
+    thinkingKaiti: Boolean(p.thinkingKaiti),
+    brandName: typeof p.brandName === 'string' ? p.brandName : '',
     colors: { ...p.colors },
   });
 
@@ -547,13 +983,70 @@
     const resolvedId = resolvePresetId(obj.preset);
     if (!resolvedId) return null;
     const basePreset = PRESETS[resolvedId];
-    const pattern = obj.pattern === undefined ? basePreset.pattern : (Object.prototype.hasOwnProperty.call(PATTERNS, obj.pattern) ? obj.pattern : null);
-    const ink = obj.ink === undefined ? 'medium' : (Object.prototype.hasOwnProperty.call(INK_LEVELS, obj.ink) ? obj.ink : null);
-    const ornament = obj.ornament === undefined ? basePreset.ornament : (Object.prototype.hasOwnProperty.call(ORNAMENTS, obj.ornament) ? obj.ornament : null);
-    const font = obj.font === undefined ? 'sans' : (Object.prototype.hasOwnProperty.call(FONTS, obj.font) ? obj.font : null);
+    const pattern = obj.pattern === undefined ? basePreset.pattern : (hasOwn(PATTERNS, obj.pattern) ? obj.pattern : null);
+    const ink = obj.ink === undefined ? 'medium' : (hasOwn(INK_LEVELS, obj.ink) ? obj.ink : null);
+    const ornament = obj.ornament === undefined ? basePreset.ornament : (hasOwn(ORNAMENTS, obj.ornament) ? obj.ornament : null);
+    const font = obj.font === undefined ? 'sans' : (hasOwn(FONTS, obj.font) ? obj.font : null);
     if (!pattern || !ink || !ornament || !font) return null;
 
+    // Validate optional Glaze v3.0 extensions strictly
+    const engine = obj.engine === undefined ? 'classic' : (ENGINES.includes(obj.engine) ? obj.engine : null);
+    if (!engine) return null;
+    const glazeVariant =
+      obj.glazeVariant === undefined || obj.glazeVariant === ''
+        ? ''
+        : (hasOwn(GLAZE_PALETTES, obj.glazeVariant) ? obj.glazeVariant : null);
+    if (glazeVariant === null) return null;
+    const glazeMode = obj.glazeMode === undefined ? 'dark' : (GLAZE_MODES.includes(obj.glazeMode) ? obj.glazeMode : null);
+    if (!glazeMode) return null;
+    const glazeMaster =
+      obj.glazeMaster === undefined || obj.glazeMaster === ''
+        ? ''
+        : (hasOwn(GLAZE_MASTER_PRESETS, obj.glazeMaster) ? obj.glazeMaster : null);
+    if (glazeMaster === null) return null;
+    const sidebarTone = obj.sidebarTone === undefined ? 'layered' : (hasOwn(SIDEBAR_TONES, obj.sidebarTone) ? obj.sidebarTone : null);
+    const canvasPattern = obj.canvasPattern === undefined ? 'none' : (hasOwn(CANVAS_PATTERNS, obj.canvasPattern) ? obj.canvasPattern : null);
+    const surfaceMode = obj.surfaceMode === undefined ? 'glaze' : (hasOwn(SURFACE_MODES, obj.surfaceMode) ? obj.surfaceMode : null);
+    const composerStyle = obj.composerStyle === undefined ? 'native' : (hasOwn(COMPOSER_STYLES, obj.composerStyle) ? obj.composerStyle : null);
+    const sendButtonStyle = obj.sendButtonStyle === undefined ? 'round' : (hasOwn(SEND_BUTTON_STYLES, obj.sendButtonStyle) ? obj.sendButtonStyle : null);
+    const bubbleStyle = obj.bubbleStyle === undefined ? 'glaze' : (hasOwn(BUBBLE_STYLES, obj.bubbleStyle) ? obj.bubbleStyle : null);
+    const thinkingStyle = obj.thinkingStyle === undefined ? 'native' : (hasOwn(THINKING_STYLES, obj.thinkingStyle) ? obj.thinkingStyle : null);
+    if (!sidebarTone || !canvasPattern || !surfaceMode || !composerStyle || !sendButtonStyle || !bubbleStyle || !thinkingStyle) return null;
+
+    let composerOpacity = 92;
+    if (obj.composerOpacity !== undefined) {
+      if (typeof obj.composerOpacity !== 'number' || !Number.isFinite(obj.composerOpacity) || obj.composerOpacity < 50 || obj.composerOpacity > 100) {
+        return null;
+      }
+      composerOpacity = Math.round(obj.composerOpacity);
+    }
+    if (obj.thinkingKaiti !== undefined && typeof obj.thinkingKaiti !== 'boolean') return null;
+    const thinkingKaiti = Boolean(obj.thinkingKaiti);
+    const brandName = cleanBrandName(obj.brandName);
+    if (brandName === null) return null;
+
+    const glazeMeta = {
+      engine,
+      glazeVariant,
+      glazeMode,
+      glazeMaster,
+      sidebarTone,
+      canvasPattern,
+      surfaceMode,
+      composerStyle,
+      composerOpacity,
+      sendButtonStyle,
+      bubbleStyle,
+      thinkingStyle,
+      thinkingKaiti,
+      brandName,
+    };
+
     if (obj.custom !== true) {
+      const colors =
+        engine === 'glaze' && glazeVariant
+          ? glazeColorsFor(glazeVariant, glazeMode)
+          : { ...basePreset.colors };
       return {
         preset: resolvedId,
         custom: false,
@@ -561,7 +1054,8 @@
         ink,
         ornament,
         font,
-        colors: { ...basePreset.colors },
+        ...glazeMeta,
+        colors,
       };
     }
     if (!obj.colors || LEGACY_COLOR_KEYS.some((key) => !isHex(obj.colors[key]))) return null;
@@ -573,6 +1067,7 @@
       ink,
       ornament,
       font,
+      ...glazeMeta,
       colors: Object.fromEntries(
         COLOR_KEYS.map((key) => [key, (obj.colors[key] ?? basePreset.colors[key]).toUpperCase()])
       ),
@@ -630,19 +1125,93 @@
       ink: 'medium',
       ornament: p.ornament,
       font: 'sans',
+      engine: 'classic',
+      glazeVariant: '',
+      glazeMode: p.mode,
+      glazeMaster: '',
+      sidebarTone: 'layered',
+      canvasPattern: 'none',
+      surfaceMode: 'glaze',
+      composerStyle: 'native',
+      composerOpacity: 92,
+      sendButtonStyle: 'round',
+      bubbleStyle: 'glaze',
+      thinkingStyle: 'native',
+      thinkingKaiti: false,
+      brandName: '',
       colors: { ...p.colors },
     };
   };
 
+  function makeGlazeTheme(variantId, mode = 'dark', masterId = '') {
+    const master = masterId && GLAZE_MASTER_PRESETS[masterId] ? GLAZE_MASTER_PRESETS[masterId] : null;
+    const vId = hasOwn(GLAZE_PALETTES, variantId) ? variantId : (master ? master.variant : 'ripple');
+    const cleanMode = mode === 'light' ? 'light' : 'dark';
+    const basePreset = GLAZE_TO_CLASSIC_PRESET[vId] || DEFAULT_PRESET;
+    return {
+      preset: basePreset,
+      custom: false,
+      pattern: master ? master.pattern : PRESETS[basePreset].pattern,
+      ink: 'light',
+      ornament: master ? master.ornament : 'hui-wen',
+      font: master ? master.font : 'sans',
+      engine: 'glaze',
+      glazeVariant: vId,
+      glazeMode: cleanMode,
+      glazeMaster: master ? master.id : '',
+      sidebarTone: master ? master.sidebarTone : 'layered',
+      canvasPattern: master ? master.canvasPattern : 'ambience',
+      surfaceMode: 'glaze',
+      composerStyle: master ? master.composerStyle : 'porcelain',
+      composerOpacity: 92,
+      sendButtonStyle: master ? master.sendButtonStyle : 'round',
+      bubbleStyle: master ? master.bubbleStyle : 'glaze',
+      thinkingStyle: master ? master.thinkingStyle : 'scroll-note',
+      thinkingKaiti: master ? Boolean(master.thinkingKaiti) : false,
+      brandName: '',
+      colors: glazeColorsFor(vId, cleanMode),
+    };
+  }
+
   let committed = readStored();
   let draft = null;
   let modal = null;
+  let activeTab = 'glaze';
   let lastFocus = null;
 
   function svgToDataUri(svg) {
     if (!svg) return 'none';
     return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}")`;
   }
+
+  function svgRawDataUri(svg) {
+    return `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
+  }
+
+  const SVG_XUAN_LIGHT = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48"><path d="M0 12h120M0 36h120" stroke="#6b533b" stroke-opacity="0.065" stroke-width="0.6"/><circle cx="18" cy="22" r="0.8" fill="#c59b46" fill-opacity="0.16"/><circle cx="52" cy="14" r="0.6" fill="#6b533b" fill-opacity="0.06"/><circle cx="74" cy="8" r="0.7" fill="#c59b46" fill-opacity="0.15"/><circle cx="102" cy="40" r="0.85" fill="#c59b46" fill-opacity="0.14"/></svg>'
+  );
+  const SVG_XUAN_DARK = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48"><path d="M0 12h120M0 36h120" stroke="#e8e2d8" stroke-opacity="0.045" stroke-width="0.6"/><circle cx="18" cy="22" r="0.7" fill="#e8e2d8" fill-opacity="0.055"/><circle cx="74" cy="8" r="0.6" fill="#e8e2d8" fill-opacity="0.05"/><circle cx="102" cy="40" r="0.8" fill="#e8e2d8" fill-opacity="0.05"/></svg>'
+  );
+  const SVG_LANDSCAPE_LIGHT = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 260V172c130-40 250-14 370-50 115-34 225 10 350-28 145-40 255-10 390-34 135-24 235 14 330-10V260z" fill="#2d5978" fill-opacity="0.072"/><path d="M0 260V198c165-34 300 12 450-28 155-40 275 10 425-30 160-40 315 8 565-18V260z" fill="#2c6e63" fill-opacity="0.092"/><path d="M0 260V224c190-20 340 14 520-14 180-28 320 12 480-16 160-28 290 10 440-10V260z" fill="#946f3a" fill-opacity="0.06"/></svg>'
+  );
+  const SVG_LANDSCAPE_DARK = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 240" preserveAspectRatio="none"><path d="M0 240V165c120-45 240-15 360-58 110-40 210 10 340-36 140-48 250-12 380-46 130-34 250 8 360-20V240z" fill="#dbe6e3" fill-opacity="0.045"/><path d="M0 240V195c160-32 290 14 440-26 150-40 270 12 420-28 160-42 320 6 580-18V240z" fill="#dbe6e3" fill-opacity="0.06"/></svg>'
+  );
+  const SVG_LATTICE_LIGHT = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M0 32h64M32 0v64M16 16h32v32H16z" stroke="#35505e" stroke-opacity="0.078" stroke-width="0.85"/><path d="M0 0l16 16M64 0L48 16M0 64l16-16M64 64L48 48" stroke="#5c4f42" stroke-opacity="0.052" stroke-width="0.7"/><circle cx="32" cy="32" r="1.4" fill="#b08a42" fill-opacity="0.095"/><circle cx="16" cy="16" r="1" fill="#35505e" fill-opacity="0.075"/><circle cx="48" cy="48" r="1" fill="#35505e" fill-opacity="0.075"/></svg>'
+  );
+  const SVG_LATTICE_DARK = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M0 32h64M32 0v64M16 16h32v32H16z" stroke="#dfe7f0" stroke-opacity="0.045" stroke-width="0.8"/><path d="M0 0l16 16M64 0L48 16M0 64l16-16M64 64L48 48" stroke="#dfe7f0" stroke-opacity="0.032" stroke-width="0.7"/></svg>'
+  );
+  const SVG_CLOUD_LIGHT = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" fill="none"><path d="M12 44c6 0 10-4 14-8 4-4 10-4 14 0s10 4 14 0 10-4 14 0 8 8 16 8" stroke="#8c583a" stroke-opacity="0.078" stroke-width="1.05" stroke-linecap="round"/><path d="M4 22c8 0 10-6 16-6s8 6 14 6 10-6 16-6 10 6 16 6" stroke="#b8893a" stroke-opacity="0.07" stroke-width="1" stroke-linecap="round"/></svg>'
+  );
+  const SVG_CLOUD_DARK = svgRawDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" fill="none"><path d="M12 44c6 0 10-4 14-8 4-4 10-4 14 0s10 4 14 0 10-4 14 0 8 8 16 8M4 22c8 0 10-6 16-6s8 6 14 6 10-6 16-6 10 6 16 6" stroke="#f0dfc8" stroke-opacity="0.045" stroke-width="1" stroke-linecap="round"/></svg>'
+  );
 
   function cornerFretworkDataUri(accent) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
@@ -655,6 +1224,10 @@
     </svg>`;
     return svgToDataUri(svg);
   }
+
+  const AMBIENCE_REPEAT = 'no-repeat, no-repeat, no-repeat, no-repeat, no-repeat';
+  const AMBIENCE_POS = 'center, center, center, center, center';
+  const AMBIENCE_SIZE = 'cover, cover, cover, cover, cover';
 
   const tokens = `
     :root[data-zpt-theme-active="true"],
@@ -718,7 +1291,7 @@
       --color-tooltip-foreground: var(--zpt-foreground) !important;
       --color-tooltip-tag: var(--zpt-card) !important;
       --color-tooltip-tag-foreground: var(--zpt-foreground-muted) !important;
-      --color-user-message-bubble: var(--zpt-highlight) !important;
+      --color-user-message-bubble: var(--glaze-bubble-bg, var(--zpt-highlight)) !important;
       --color-terminal-bg: var(--zpt-background) !important;
       --color-terminal-fg: var(--zpt-foreground) !important;
       --color-terminal-cursor: var(--zpt-cursor) !important;
@@ -745,9 +1318,92 @@
       scrollbar-color: var(--zpt-border) var(--zpt-background);
     }
 
+    /* Glaze Panoramic Canvas Textures (0% idle GPU) */
+    html[data-zpt-theme-active="true"] {
+      --glaze-ambience:
+        radial-gradient(1250px circle at 4% 6%, color-mix(in oklch, var(--glaze-aurora-stream-1, var(--zpt-accent)), transparent 38%), transparent 56%),
+        radial-gradient(1120px circle at 96% 8%, color-mix(in oklch, var(--glaze-aurora-stream-2, var(--zpt-function)), transparent 40%), transparent 58%),
+        radial-gradient(1040px circle at 92% 96%, color-mix(in oklch, var(--glaze-aurora-stream-3, var(--zpt-string)), transparent 40%), transparent 60%),
+        radial-gradient(960px circle at 14% 92%, color-mix(in oklch, var(--zpt-accent), transparent 70%), transparent 58%),
+        radial-gradient(920px circle at 54% 42%, color-mix(in oklch, var(--glaze-aurora-stream-2, var(--zpt-function)), transparent 60%), transparent 66%);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-theme-mode="dark"] {
+      --glaze-ambience:
+        radial-gradient(1300px circle at 4% 4%, color-mix(in oklch, var(--zpt-accent), transparent 80%), transparent 54%),
+        radial-gradient(1080px circle at 96% 8%, color-mix(in oklch, var(--glaze-aurora-stream-2, var(--zpt-function)), transparent 54%), transparent 60%),
+        radial-gradient(940px circle at 92% 96%, color-mix(in oklch, var(--glaze-aurora-stream-3, var(--zpt-string)), transparent 54%), transparent 62%),
+        radial-gradient(960px circle at 10% 94%, color-mix(in oklch, var(--glaze-aurora-stream-1, var(--zpt-accent)), transparent 56%), transparent 60%),
+        radial-gradient(880px circle at 54% 44%, color-mix(in oklch, var(--glaze-aurora-stream-2, var(--zpt-function)), transparent 72%), transparent 68%);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="ambience"] {
+      --glaze-canvas-image: var(--glaze-ambience);
+      --glaze-canvas-repeat: ${AMBIENCE_REPEAT};
+      --glaze-canvas-pos: ${AMBIENCE_POS};
+      --glaze-canvas-size: ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="xuan-paper"] {
+      --glaze-canvas-image: ${SVG_XUAN_LIGHT}, var(--glaze-ambience);
+      --glaze-canvas-repeat: repeat, ${AMBIENCE_REPEAT};
+      --glaze-canvas-pos: top left, ${AMBIENCE_POS};
+      --glaze-canvas-size: 120px 48px, ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-theme-mode="dark"][data-zpt-canvas-pattern="xuan-paper"] {
+      --glaze-canvas-image: ${SVG_XUAN_DARK}, var(--glaze-ambience);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="landscape"] {
+      --glaze-canvas-image: ${SVG_LANDSCAPE_LIGHT}, var(--glaze-ambience);
+      --glaze-canvas-repeat: no-repeat, ${AMBIENCE_REPEAT};
+      --glaze-canvas-pos: bottom center, ${AMBIENCE_POS};
+      --glaze-canvas-size: 100% 260px, ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-theme-mode="dark"][data-zpt-canvas-pattern="landscape"] {
+      --glaze-canvas-image: ${SVG_LANDSCAPE_DARK}, var(--glaze-ambience);
+      --glaze-canvas-size: 100% 240px, ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="lattice"] {
+      --glaze-canvas-image: ${SVG_LATTICE_LIGHT}, var(--glaze-ambience);
+      --glaze-canvas-repeat: repeat, ${AMBIENCE_REPEAT};
+      --glaze-canvas-pos: top left, ${AMBIENCE_POS};
+      --glaze-canvas-size: 64px 64px, ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-theme-mode="dark"][data-zpt-canvas-pattern="lattice"] {
+      --glaze-canvas-image: ${SVG_LATTICE_DARK}, var(--glaze-ambience);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="cloud"] {
+      --glaze-canvas-image: ${SVG_CLOUD_LIGHT}, var(--glaze-ambience);
+      --glaze-canvas-repeat: repeat, ${AMBIENCE_REPEAT};
+      --glaze-canvas-pos: top left, ${AMBIENCE_POS};
+      --glaze-canvas-size: 96px 64px, ${AMBIENCE_SIZE};
+    }
+    html[data-zpt-theme-active="true"][data-zpt-theme-mode="dark"][data-zpt-canvas-pattern="cloud"] {
+      --glaze-canvas-image: ${SVG_CLOUD_DARK}, var(--glaze-ambience);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern]:not([data-zpt-canvas-pattern="none"]) body {
+      background-color: var(--zpt-background);
+      background-attachment: fixed;
+      background-image: var(--glaze-canvas-image);
+      background-repeat: var(--glaze-canvas-repeat);
+      background-position: var(--glaze-canvas-pos);
+      background-size: var(--glaze-canvas-size);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern]:not([data-zpt-canvas-pattern="none"]) [data-desktop-window-frame="true"] {
+      background-color: var(--zpt-background) !important;
+      background-image: var(--glaze-canvas-image) !important;
+      background-repeat: var(--glaze-canvas-repeat) !important;
+      background-position: var(--glaze-canvas-pos) !important;
+      background-size: var(--glaze-canvas-size) !important;
+      background-attachment: fixed !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern]:not([data-zpt-canvas-pattern="none"]) :is([data-workspace-shell="true"], [data-settings-panel-frame="true"], #content, section[data-workspace-conversation-frame="true"], main.bg-background, [data-desktop-window-frame="true"] > div, [data-desktop-window-frame="true"] > main) {
+      background-color: transparent !important;
+    }
+
     /* Outer shell & left sidebar full-coverage adaptation (both Workspace and Settings) */
-    html[data-zpt-theme-active="true"] [data-desktop-window-frame="true"] {
+    html[data-zpt-theme-active="true"]:not([data-zpt-sidebar-tone="seamless"])[data-zpt-canvas-pattern="none"] [data-desktop-window-frame="true"],
+    html[data-zpt-theme-active="true"]:not([data-zpt-sidebar-tone="seamless"]):not([data-zpt-canvas-pattern]) [data-desktop-window-frame="true"] {
       background-color: var(--zpt-sidebar) !important;
+    }
+    html[data-zpt-theme-active="true"] [data-desktop-window-frame="true"] {
       color: var(--zpt-foreground) !important;
     }
     html[data-zpt-theme-active="true"] [data-zpt-shell-sidebar="true"],
@@ -769,6 +1425,60 @@
       background-position: center bottom !important;
       background-size: 100% auto !important;
     }
+    /* Glaze Sidebar Architectural Tones: deep / seamless */
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="deep"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside),
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="deep"] [data-zpt-shell-sidebar="true"] :is(div, aside, nav, section):is([class*="bg-"], [data-slot*="sidebar"], [class*="sidebar"], [class*="Sidebar"]) {
+      background-color: var(--glaze-sidebar-deep-bg, #171B22) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="deep"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(h1,h2,h3,h4,button,a,label,p,span,svg,[role="treeitem"],[role="listitem"]) {
+      color: #F2EFEA !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="deep"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(small,time,[id^="settings-sidebar-group-"],[class*="text-muted"],[class*="text-remote-foreground-muted"],[class*="text-foreground-subtle"]) {
+      color: rgba(242, 239, 234, 0.68) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-desktop-window-frame="true"] {
+      background-color: var(--zpt-background) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside, [data-project-sidebar-panel="navigation"]),
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-zpt-shell-sidebar="true"] > :is(div, aside, nav, section),
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-zpt-shell-sidebar="true"] :is(div, aside, nav, section):is([class*="bg-"], [data-slot*="sidebar"], [class*="sidebar"], [class*="Sidebar"]) {
+      background-color: transparent !important;
+      background-image: none !important;
+      border-right: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-sidebar-divider-extension="true"] {
+      display: none !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-testid="resizable-handle"] {
+      background: transparent !important;
+      width: 4px !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-workspace-shell="true"] #content {
+      padding: 0 !important;
+      background-color: transparent !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-workspace-shell="true"] #content > div:first-child:empty {
+      display: none !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] section[data-workspace-conversation-frame="true"] {
+      background-color: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] section[data-workspace-conversation-frame="true"] > :first-child {
+      background-color: transparent !important;
+      border-bottom-color: color-mix(in oklch, var(--zpt-border), transparent 55%) !important;
+    }
+    /* Opt-in Static Frosted Mode (disabled on seamless wide-screen sidebar so no seam appears) */
+    html[data-zpt-theme-active="true"][data-zpt-surface="frosted"]:not([data-zpt-sidebar-tone="seamless"]) :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar) {
+      backdrop-filter: blur(16px) saturate(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    }
+
     html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(h1,h2,h3,h4,button,a,label,p,span,svg,[role="treeitem"],[role="listitem"]) {
       color: var(--zpt-foreground) !important;
     }
@@ -799,8 +1509,140 @@
       border-color: var(--zpt-border) !important;
     }
 
+    /* Optional Custom Brand Name beside Top-Left Logo */
+    html[data-zpt-theme-active="true"][data-zpt-has-brand-name="true"] :is([data-zpt-shell-sidebar="true"], #sidebar) [data-zpt-brand-badge] {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 650;
+      font-size: 13.5px;
+      letter-spacing: 0.03em;
+      color: var(--zpt-foreground);
+      margin-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    /* Glaze Thinking / History Card Styles */
+    html[data-zpt-theme-active="true"][data-zpt-thinking-style="scroll-note"] :is([data-testid^="chat-assistant-history-trigger"], [data-conversation-share-history-trigger="true"], [data-testid^="chat-reasoning-trigger"]) {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--zpt-border);
+      background: var(--glaze-think-bg, var(--zpt-panel));
+    }
+    html[data-zpt-theme-active="true"][data-zpt-thinking-style="scroll-note"] :is([data-testid^="chat-assistant-history-trigger"], [data-conversation-share-history-trigger="true"])::before {
+      content: '批';
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      margin-right: 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--zpt-accent);
+      color: var(--zpt-accent-contrast);
+      flex: none;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-thinking-style="bamboo-slip"] :is([data-testid^="chat-assistant-history-trigger"], [data-conversation-share-history-trigger="true"], [data-testid^="chat-reasoning-trigger"]) {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border-left: 3px solid var(--zpt-accent);
+      border-top: 1px solid var(--zpt-border);
+      border-bottom: 1px solid var(--zpt-border);
+      background: color-mix(in oklch, var(--glaze-think-bg, var(--zpt-panel)), transparent 22%);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-thinking-style="bamboo-slip"] :is([data-testid^="chat-assistant-history-trigger"], [data-conversation-share-history-trigger="true"])::before {
+      content: '简';
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      margin-right: 7px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid var(--zpt-accent);
+      color: var(--zpt-accent);
+      flex: none;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-thinking-style="zen-line"] :is([data-testid^="chat-assistant-history-trigger"], [data-conversation-share-history-trigger="true"]) {
+      padding: 2px 0 2px 10px;
+      border-left: 2px solid var(--zpt-accent);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-thinking-kaiti="true"] :is([data-testid^="chat-reasoning-content"], [data-testid^="chat-assistant-history-content"]) {
+      font-family: "LXGW WenKai", "Kaiti SC", "STKaiti", "楷体", serif !important;
+    }
+
+    /* Glaze Composer Card Styles */
+    html[data-zpt-theme-active="true"][data-zpt-composer-style]:not([data-zpt-composer-style="native"]) [data-testid="v4-composer"] .chat-composer-input-surface {
+      position: relative;
+      background-color: color-mix(in oklch, var(--zpt-card), transparent calc(100% - var(--zpt-composer-opacity, 92) * 1%)) !important;
+      border: 1px solid color-mix(in oklch, var(--zpt-accent), transparent 60%) !important;
+      box-shadow: 0 14px 40px -18px color-mix(in oklch, var(--zpt-accent), transparent 68%), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-composer-style="xuan-scroll"] [data-testid="v4-composer"] .chat-composer-input-surface {
+      border-radius: 10px !important;
+      background-image:
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)),
+        linear-gradient(var(--zpt-accent), var(--zpt-accent)) !important;
+      background-size:
+        12px 1.5px, 1.5px 12px,
+        12px 1.5px, 1.5px 12px,
+        12px 1.5px, 1.5px 12px,
+        12px 1.5px, 1.5px 12px !important;
+      background-position:
+        top 5px left 5px, top 5px left 5px,
+        top 5px right 5px, top 5px right 5px,
+        bottom 5px left 5px, bottom 5px left 5px,
+        bottom 5px right 5px, bottom 5px right 5px !important;
+      background-repeat: no-repeat !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-composer-style="imperial-seal"] [data-testid="v4-composer"] .chat-composer-input-surface {
+      border-radius: 8px !important;
+      border: 1.5px solid var(--zpt-accent) !important;
+      box-shadow: inset 0 0 0 3px var(--zpt-card), inset 0 0 0 4px var(--zpt-border), 0 16px 42px -18px color-mix(in oklch, var(--zpt-accent), transparent 62%) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-composer-style="floating-jade"] [data-testid="v4-composer"] .chat-composer-input-surface {
+      border-radius: 24px !important;
+      box-shadow: 0 20px 52px -16px color-mix(in oklch, var(--zpt-accent), transparent 62%), inset 0 1px 0 rgba(255,255,255,0.22) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-surface="frosted"] [data-testid="v4-composer"] .chat-composer-input-surface {
+      backdrop-filter: blur(16px) saturate(1.25);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
+    }
+
+    /* Glaze Send Button & User Bubble Styles */
+    html[data-zpt-theme-active="true"][data-zpt-send-btn="seal"] [data-testid="v4-composer-send"] {
+      border-radius: 7px !important;
+      box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.22);
+    }
+    html[data-zpt-theme-active="true"][data-zpt-send-btn="jade-pill"] [data-testid="v4-composer-send"] {
+      border-radius: 10px !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-bubble-style="letter-paper"] .group\\/user-row > div:not([data-v4-user-input-automation-origin]):not(.zpt-turn-usage-pill) {
+      border-radius: 12px 4px 4px 12px !important;
+      border-right: 3px solid var(--zpt-accent) !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-bubble-style="ink-outline"] .group\\/user-row > div:not([data-v4-user-input-automation-origin]):not(.zpt-turn-usage-pill) {
+      background: transparent !important;
+      border: 1px solid var(--zpt-border) !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+    }
+
     /* Main content frame & Chinese line-art canvas overlay */
-    html[data-zpt-theme-active="true"] :is([data-settings-panel-frame="true"], #content) {
+    html[data-zpt-theme-active="true"][data-zpt-canvas-pattern="none"] :is([data-settings-panel-frame="true"], #content),
+    html[data-zpt-theme-active="true"]:not([data-zpt-canvas-pattern]) :is([data-settings-panel-frame="true"], #content) {
       background-color: var(--zpt-background) !important;
       border-color: var(--zpt-border) !important;
     }
@@ -878,14 +1720,14 @@
     /* Make theme management dialog follow the selected Chinese palette */
     html[data-zpt-theme-active="true"] .zpt-overlay { color: var(--zpt-foreground); color-scheme: var(--zpt-scheme); }
     html[data-zpt-theme-active="true"] .zpt-dialog { background: var(--zpt-panel); border-color: var(--zpt-border); border-radius: 12px; }
-    html[data-zpt-theme-active="true"] :is(.zpt-header,.zpt-footer,.zpt-editor,.zpt-art-studio,.zpt-io-box) { border-color: var(--zpt-border); }
+    html[data-zpt-theme-active="true"] :is(.zpt-header,.zpt-footer,.zpt-editor,.zpt-art-studio,.zpt-io-box,.zpt-tabs) { border-color: var(--zpt-border); }
     html[data-zpt-theme-active="true"] :is(.zpt-header h2,.zpt-heading,.zpt-color-row,.zpt-settings-title,.zpt-preset strong,.zpt-sub-label) { color: var(--zpt-foreground); }
     html[data-zpt-theme-active="true"] :is(.zpt-note,.zpt-preset small,.zpt-color-value,.zpt-status,.zpt-eyebrow,.zpt-settings-desc,.zpt-poem) { color: var(--zpt-foreground-muted); }
-    html[data-zpt-theme-active="true"] :is(.zpt-editor,.zpt-art-studio,.zpt-preset,.zpt-chip,.zpt-btn,.zpt-close,#zpt-settings-open,.zpt-io-input) {
+    html[data-zpt-theme-active="true"] :is(.zpt-editor,.zpt-art-studio,.zpt-preset,.zpt-chip,.zpt-btn,.zpt-close,#zpt-settings-open,.zpt-io-input,.zpt-glaze-swatch,.zpt-tab-btn) {
       background: var(--zpt-card); border-color: var(--zpt-border); color: var(--zpt-foreground);
     }
-    html[data-zpt-theme-active="true"] :is(.zpt-preset:hover,.zpt-chip:hover) { border-color: var(--zpt-accent); }
-    html[data-zpt-theme-active="true"] :is(.zpt-preset[aria-pressed="true"],.zpt-chip[aria-pressed="true"]) {
+    html[data-zpt-theme-active="true"] :is(.zpt-preset:hover,.zpt-chip:hover,.zpt-glaze-swatch:hover) { border-color: var(--zpt-accent); }
+    html[data-zpt-theme-active="true"] :is(.zpt-preset[aria-pressed="true"],.zpt-chip[aria-pressed="true"],.zpt-glaze-swatch[aria-pressed="true"],.zpt-tab-btn[aria-selected="true"]) {
       border-color: var(--zpt-accent);
       box-shadow: inset 0 0 0 1px var(--zpt-accent);
     }
@@ -907,20 +1749,24 @@
 
     /* Modal Dialog Layout */
     .zpt-overlay, .zpt-overlay * { box-sizing: border-box; }
-    .zpt-overlay { position: fixed; inset: 0; z-index: 950000; display: flex; align-items: center; justify-content: center; background: #000a; backdrop-filter: blur(8px); padding: 18px; font-family: var(--zpt-font-ui, system-ui, -apple-system, "Noto Sans CJK SC", sans-serif); color: #e6eaf4; }
-    .zpt-dialog { width: min(980px, 100%); max-height: min(92vh, 880px); overflow: auto; background: #1c1918; border: 1px solid #483d39; border-radius: 16px; box-shadow: 0 30px 90px #000b; }
-    .zpt-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 20px 26px 16px; border-bottom: 1px solid #38302d; }
+    .zpt-overlay { position: fixed; inset: 0; z-index: 950000; display: flex; align-items: center; justify-content: center; background: #000a; padding: 18px; font-family: var(--zpt-font-ui, system-ui, -apple-system, "Noto Sans CJK SC", sans-serif); color: #e6eaf4; }
+    .zpt-dialog { width: min(1020px, 100%); max-height: min(92vh, 880px); overflow: auto; background: #1c1918; border: 1px solid #483d39; border-radius: 16px; box-shadow: 0 30px 90px #000b; }
+    .zpt-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 18px 26px 14px; border-bottom: 1px solid #38302d; }
     .zpt-eyebrow { display: flex; align-items: center; gap: 8px; color: #d87a68; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
-    .zpt-header h2 { color: #f6efe9; font-size: 20px; margin: 5px 0 5px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .zpt-note { color: #afa39a; font-size: 12px; line-height: 1.65; margin: 0; }
+    .zpt-header h2 { color: #f6efe9; font-size: 19px; margin: 5px 0 4px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .zpt-note { color: #afa39a; font-size: 12px; line-height: 1.6; margin: 0; }
     .zpt-close { background: transparent; color: #cabeb4; border: 1px solid #4b403c; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; font-size: 20px; }
-    .zpt-content { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(300px, 1fr); gap: 20px; padding: 20px 26px; }
+    .zpt-tabs { display: flex; gap: 8px; padding: 10px 26px; border-bottom: 1px solid #38302d; flex-wrap: wrap; }
+    .zpt-tab-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid #4b403c; background: #26211f; color: #e8ded5; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .zpt-tab-btn[aria-selected="true"] { border-color: #e35c58; font-weight: 700; }
+    .zpt-tab-panel[hidden] { display: none; }
+    .zpt-content { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(300px, 1fr); gap: 20px; padding: 18px 26px; }
     .zpt-heading { display: flex; justify-content: space-between; align-items: center; color: #f0e6dd; font-weight: 650; font-size: 13px; margin: 0 0 10px; }
     .zpt-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .zpt-preset { position: relative; text-align: left; padding: 11px 12px; color: #efe7df; background: #26211f; border: 1px solid #463c38; border-radius: 10px; cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease; }
+    .zpt-preset { position: relative; text-align: left; padding: 10px 12px; color: #efe7df; background: #26211f; border: 1px solid #463c38; border-radius: 10px; cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease; }
     .zpt-preset:hover { border-color: #c76b5a; transform: translateY(-1px); }
     .zpt-preset[aria-pressed="true"] { border-color: #e35c58; box-shadow: 0 0 0 1px #e35c58 inset; }
-    .zpt-swatch { display: flex; overflow: hidden; border-radius: 5px; height: 28px; margin-bottom: 8px; border: 1px solid #ffffff21; }
+    .zpt-swatch { display: flex; overflow: hidden; border-radius: 5px; height: 24px; margin-bottom: 7px; border: 1px solid #ffffff21; }
     .zpt-swatch span { flex: 1; }
     .zpt-preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .zpt-preset strong { display: block; font-size: 12.5px; }
@@ -928,8 +1774,14 @@
     .zpt-preset small { display: block; color: #b5a99f; font-size: 11px; margin-top: 3px; line-height: 1.4; }
     .zpt-poem { display: block; font-size: 10.5px; font-style: italic; margin-top: 3px; opacity: 0.75; }
 
-    /* Chinese Line-Art Studio Section */
-    .zpt-art-studio { margin-top: 14px; border-radius: 12px; background: #231e1c; border: 1px solid #433935; padding: 13px 14px; }
+    /* 16 Glaze Swatches Grid */
+    .zpt-glaze-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .zpt-glaze-swatch { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 8px; border: 1px solid #463c38; background: #26211f; color: #efe7df; font-size: 11.5px; cursor: pointer; text-align: left; }
+    .zpt-glaze-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1px solid rgba(255,255,255,0.28); }
+
+    /* Chinese Line-Art & Craft Studio Section */
+    .zpt-art-studio { margin-top: 12px; border-radius: 12px; background: #231e1c; border: 1px solid #433935; padding: 13px 14px; }
+    .zpt-art-studio:first-child { margin-top: 0; }
     .zpt-sub-group { margin-top: 10px; }
     .zpt-sub-group:first-child { margin-top: 0; }
     .zpt-sub-label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 6px; color: #e2d6cc; }
@@ -963,6 +1815,7 @@
     .zpt-preview-card { flex: 1; padding: 8px 10px; background: var(--preview-card); border: 1px solid var(--preview-border); border-radius: 5px; font-size: 10.5px; }
     .zpt-preview-btn { display: inline-block; background: var(--preview-accent); color: var(--preview-background); border-radius: 4px; margin-top: 5px; padding: 2px 7px; font-size: 10px; font-weight: 600; }
     .zpt-preview-code { position: relative; z-index: 1; margin-top: 8px; padding: 7px 9px; border: 1px solid var(--preview-border); border-radius: 4px; background: var(--preview-panel); color: var(--preview-foreground); font: 10px/1.55 "JetBrains Mono","Fira Code",monospace; white-space: nowrap; overflow: hidden; }
+    .zpt-preview-stats { position: relative; z-index: 1; margin-top: 7px; text-align: center; font-size: 10px; opacity: 0.78; }
     .zpt-footer { padding: 14px 26px; border-top: 1px solid #38302d; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .zpt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .zpt-btn { padding: 8px 13px; border-radius: 8px; border: 1px solid #5c4f49; background: #2c2522; color: #f2e9e1; cursor: pointer; font-weight: 600; font-size: 12px; }
@@ -970,7 +1823,7 @@
     .zpt-primary { background: #e35c58; color: #ffffff; border-color: #e35c58; }
     .zpt-reset { color: #d6c8bc; }
     .zpt-status { min-height: 15px; color: #b7a89d; font-size: 11px; }
-    @media (max-width: 720px) { .zpt-dialog { max-height: 94vh; } .zpt-content { grid-template-columns: 1fr; padding: 14px; } .zpt-header { padding: 16px 14px 12px; } .zpt-footer { padding: 12px 14px; } .zpt-presets, .zpt-colors { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .zpt-dialog { max-height: 94vh; } .zpt-content { grid-template-columns: 1fr; padding: 14px; } .zpt-header { padding: 16px 14px 12px; } .zpt-footer { padding: 12px 14px; } .zpt-presets, .zpt-colors, .zpt-glaze-grid { grid-template-columns: 1fr; } }
   `;
 
   function setupCss() {
@@ -994,6 +1847,24 @@
     'sidebar-art-image',
     'main-art-image',
     'corner-ornament',
+    'composer-opacity',
+  ];
+
+  const GLAZE_VARS = [
+    '--glaze-morandi',
+    '--glaze-accent',
+    '--glaze-bg',
+    '--glaze-tx',
+    '--glaze-sidebar-bg',
+    '--glaze-sidebar-deep-bg',
+    '--glaze-motion-1',
+    '--glaze-motion-2',
+    '--glaze-motion-3',
+    '--glaze-aurora-stream-1',
+    '--glaze-aurora-stream-2',
+    '--glaze-aurora-stream-3',
+    '--glaze-bubble-bg',
+    '--glaze-think-bg',
   ];
 
   function relativeLuminance(hex) {
@@ -1008,6 +1879,7 @@
 
   function effectiveMode(p) {
     if (!p) return 'dark';
+    if (p.engine === 'glaze' && p.glazeMode) return p.glazeMode === 'light' ? 'light' : 'dark';
     if (!p.custom && PRESETS[p.preset]) return PRESETS[p.preset].mode;
     return relativeLuminance(p.colors.background) > 0.35 ? 'light' : 'dark';
   }
@@ -1015,6 +1887,16 @@
   let shellSidebar = null;
   function mountShellTheme() {
     if (typeof document.querySelectorAll !== 'function') return;
+    if (
+      typeof document.querySelector === 'function' &&
+      shellSidebar &&
+      shellSidebar.isConnected === true &&
+      shellSidebar.getAttribute?.('data-zpt-shell-sidebar') === 'true' &&
+      (shellSidebar.id === 'sidebar' || shellSidebar.getAttribute?.('data-workspace-sidebar-panel') === 'true') &&
+      !document.querySelector('[data-active-section] > aside')
+    ) {
+      return;
+    }
     const screenW = window.innerWidth || root.clientWidth || 1440;
     const screenH = window.innerHeight || root.clientHeight || 900;
     if (screenW < 420) return;
@@ -1023,7 +1905,6 @@
     const consider = (node) => {
       if (!node || typeof node.getBoundingClientRect !== 'function' || node.closest?.('.zpt-overlay')) return;
       const rect = node.getBoundingClientRect();
-      // Support both standard sidebars (200-480px) and compact/scaled sidebars (64-175px)
       if (
         rect.left < -12 ||
         rect.left > 16 ||
@@ -1062,6 +1943,28 @@
     if (shellSidebar?.removeAttribute) shellSidebar.removeAttribute('data-zpt-shell-sidebar');
     shellSidebar = best;
     if (best) best.setAttribute('data-zpt-shell-sidebar', 'true');
+  }
+
+  function syncBrandBadge(brandName) {
+    if (typeof document.querySelector !== 'function') return;
+    const existing = document.getElementById('zpt-brand-badge-node');
+    if (!brandName) {
+      if (existing) existing.remove();
+      return;
+    }
+    const sidebar = shellSidebar || document.querySelector('[data-zpt-shell-sidebar="true"]') || document.getElementById('sidebar');
+    if (!sidebar || typeof sidebar.querySelector !== 'function') return;
+    const logoSvg = sidebar.querySelector('svg');
+    const host = logoSvg?.parentElement;
+    if (!host) return;
+    let badge = existing;
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'zpt-brand-badge-node';
+      badge.setAttribute('data-zpt-brand-badge', 'true');
+      host.appendChild(badge);
+    }
+    if (badge.textContent !== brandName) badge.textContent = brandName;
   }
 
   function updateArtBackdrop(p) {
@@ -1107,22 +2010,80 @@
     root.classList.toggle('theme-zai-light', !isDark);
   }
 
+  function applyGlazeTokens(p, mode) {
+    const dark = mode !== 'light';
+    const gp = p.glazeVariant && GLAZE_PALETTES[p.glazeVariant] ? GLAZE_PALETTES[p.glazeVariant] : null;
+    if (gp) {
+      const motion = dark ? gp.motionD : gp.motionL;
+      const bg = dark ? gp.bgD : gp.bgL;
+      const accent = dark ? gp.accentD : gp.accentL;
+      root.style.setProperty('--glaze-morandi', gp.morandi);
+      root.style.setProperty('--glaze-accent', accent);
+      root.style.setProperty('--glaze-bg', bg);
+      root.style.setProperty('--glaze-tx', dark ? gp.txD : gp.txL);
+      root.style.setProperty('--glaze-sidebar-bg', dark ? gp.sbD : gp.sbL);
+      root.style.setProperty('--glaze-sidebar-deep-bg', oklchToHex(gp.sbDeep));
+      root.style.setProperty('--glaze-motion-1', motion[0]);
+      root.style.setProperty('--glaze-motion-2', motion[1]);
+      root.style.setProperty('--glaze-motion-3', motion[2]);
+      root.style.setProperty('--glaze-aurora-stream-1', `color-mix(in oklch, ${motion[0]}, transparent ${dark ? 56 : 50}%)`);
+      root.style.setProperty('--glaze-aurora-stream-2', `color-mix(in oklch, ${motion[1]}, transparent ${dark ? 56 : 50}%)`);
+      root.style.setProperty('--glaze-aurora-stream-3', `color-mix(in oklch, ${motion[2]}, transparent ${dark ? 56 : 50}%)`);
+      root.style.setProperty('--glaze-bubble-bg', `color-mix(in oklch, ${accent} ${dark ? 10 : 13}%, ${bg})`);
+      root.style.setProperty('--glaze-think-bg', `color-mix(in oklch, ${accent} ${dark ? 8 : 9}%, ${bg})`);
+    } else {
+      root.style.setProperty('--glaze-sidebar-deep-bg', '#171B22');
+      root.style.setProperty('--glaze-aurora-stream-1', p.colors.accent);
+      root.style.setProperty('--glaze-aurora-stream-2', p.colors.function);
+      root.style.setProperty('--glaze-aurora-stream-3', p.colors.string);
+      root.style.setProperty('--glaze-bubble-bg', p.colors.accent + '22');
+      root.style.setProperty('--glaze-think-bg', p.colors.panel);
+    }
+  }
+
   function applyTheme(p) {
     if (!p) {
-      root.removeAttribute('data-zpt-theme-active');
-      root.removeAttribute('data-zpt-theme-preset');
-      root.removeAttribute('data-zpt-theme-mode');
-      root.removeAttribute('data-zpt-theme-pattern');
-      root.removeAttribute('data-zpt-theme-ornament');
+      const attrsToClear = [
+        'data-zpt-theme-active',
+        'data-zpt-theme-preset',
+        'data-zpt-theme-mode',
+        'data-zpt-theme-pattern',
+        'data-zpt-theme-ornament',
+        'data-zpt-engine',
+        'data-zpt-glaze-variant',
+        'data-zpt-sidebar-tone',
+        'data-zpt-canvas-pattern',
+        'data-zpt-surface',
+        'data-zpt-composer-style',
+        'data-zpt-send-btn',
+        'data-zpt-bubble-style',
+        'data-zpt-thinking-style',
+        'data-zpt-thinking-kaiti',
+        'data-zpt-has-brand-name',
+      ];
+      for (const attr of attrsToClear) root.removeAttribute(attr);
       for (const key of [...COLOR_KEYS, ...DERIVED_KEYS]) root.style.removeProperty('--zpt-' + key);
+      for (const gvar of GLAZE_VARS) root.style.removeProperty(gvar);
       syncDocumentThemeClasses(null);
       updateArtBackdrop(null);
+      syncBrandBadge('');
     } else {
       const mode = effectiveMode(p);
       const patternKey = PATTERNS[p.pattern] ? p.pattern : (PRESETS[p.preset]?.pattern || 'shan-shui');
       const inkKey = INK_LEVELS[p.ink] ? p.ink : 'medium';
       const ornamentKey = ORNAMENTS[p.ornament] ? p.ornament : (PRESETS[p.preset]?.ornament || 'hui-wen');
       const fontKey = FONTS[p.font] ? p.font : 'sans';
+      const engineKey = p.engine === 'glaze' ? 'glaze' : 'classic';
+      const sidebarTone = hasOwn(SIDEBAR_TONES, p.sidebarTone) ? p.sidebarTone : 'layered';
+      const canvasPattern = hasOwn(CANVAS_PATTERNS, p.canvasPattern) ? p.canvasPattern : 'none';
+      const surfaceMode = hasOwn(SURFACE_MODES, p.surfaceMode) ? p.surfaceMode : 'glaze';
+      const composerStyle = hasOwn(COMPOSER_STYLES, p.composerStyle) ? p.composerStyle : 'native';
+      const composerOpacity = Number.isFinite(Number(p.composerOpacity)) ? Math.max(50, Math.min(100, Math.round(Number(p.composerOpacity)))) : 92;
+      const sendButtonStyle = hasOwn(SEND_BUTTON_STYLES, p.sendButtonStyle) ? p.sendButtonStyle : 'round';
+      const bubbleStyle = hasOwn(BUBBLE_STYLES, p.bubbleStyle) ? p.bubbleStyle : 'glaze';
+      const thinkingStyle = hasOwn(THINKING_STYLES, p.thinkingStyle) ? p.thinkingStyle : 'native';
+      const thinkingKaiti = Boolean(p.thinkingKaiti);
+      const brandName = typeof p.brandName === 'string' ? p.brandName : '';
 
       for (const key of COLOR_KEYS) root.style.setProperty('--zpt-' + key, p.colors[key]);
       root.style.setProperty('--zpt-foreground-muted', p.colors.foreground + 'B8');
@@ -1134,6 +2095,7 @@
       root.style.setProperty('--zpt-scheme', mode);
       root.style.setProperty('--zpt-art-opacity', INK_LEVELS[inkKey].opacity);
       root.style.setProperty('--zpt-font-ui', FONTS[fontKey].stack);
+      root.style.setProperty('--zpt-composer-opacity', String(composerOpacity));
 
       const mainSvg = PATTERNS[patternKey].renderMain(p.colors.accent, p.colors.foreground);
       const sideSvg = PATTERNS[patternKey].renderSidebar(p.colors.accent, p.colors.foreground);
@@ -1144,14 +2106,32 @@
         ornamentKey === 'hui-wen' ? cornerFretworkDataUri(p.colors.accent) : 'none'
       );
 
+      applyGlazeTokens(p, mode);
+
       root.setAttribute('data-zpt-theme-active', 'true');
       root.setAttribute('data-zpt-theme-preset', p.preset);
       root.setAttribute('data-zpt-theme-mode', mode);
       root.setAttribute('data-zpt-theme-pattern', patternKey);
       root.setAttribute('data-zpt-theme-ornament', ornamentKey);
+      root.setAttribute('data-zpt-engine', engineKey);
+      if (p.glazeVariant) root.setAttribute('data-zpt-glaze-variant', p.glazeVariant);
+      else root.removeAttribute('data-zpt-glaze-variant');
+      root.setAttribute('data-zpt-sidebar-tone', sidebarTone);
+      root.setAttribute('data-zpt-canvas-pattern', canvasPattern);
+      root.setAttribute('data-zpt-surface', surfaceMode);
+      root.setAttribute('data-zpt-composer-style', composerStyle);
+      root.setAttribute('data-zpt-send-btn', sendButtonStyle);
+      root.setAttribute('data-zpt-bubble-style', bubbleStyle);
+      root.setAttribute('data-zpt-thinking-style', thinkingStyle);
+      if (thinkingKaiti) root.setAttribute('data-zpt-thinking-kaiti', 'true');
+      else root.removeAttribute('data-zpt-thinking-kaiti');
+      if (brandName) root.setAttribute('data-zpt-has-brand-name', 'true');
+      else root.removeAttribute('data-zpt-has-brand-name');
+
       syncDocumentThemeClasses(mode);
       mountShellTheme();
       updateArtBackdrop({ ...p, pattern: patternKey });
+      syncBrandBadge(brandName);
     }
     refreshSettingsLabel();
   }
@@ -1163,6 +2143,18 @@
       <span class="zpt-preset-top"><strong>${p.name}</strong><span class="zpt-preset-tag">${p.tag}</span></span>
       <small>${p.desc}</small>
       <span class="zpt-poem">「${p.poem}」</span>
+    </button>`;
+  }
+
+  function glazeMasterMarkup(id, m, mode) {
+    const cols = glazeColorsFor(m.variant, mode);
+    const swatches = [cols.background, cols.sidebar, cols.card, cols.accent, cols.function];
+    const lbl = GLAZE_PALETTES[m.variant];
+    return `<button class="zpt-preset" type="button" data-glaze-master="${id}" aria-pressed="false">
+      <span class="zpt-swatch" aria-hidden="true">${swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</span>
+      <span class="zpt-preset-top"><strong>${m.name}</strong><span class="zpt-preset-tag">${mode === 'light' ? '瓷釉浅色' : '瓷釉深色'}</span></span>
+      <small>${m.desc}</small>
+      <span class="zpt-poem">「${lbl.poem}」</span>
     </button>`;
   }
 
@@ -1181,23 +2173,57 @@
       .join('');
   }
 
+  function switchTab(tabId) {
+    activeTab = tabId;
+    if (!modal) return;
+    for (const btn of modal.querySelectorAll('[data-zpt-tab]')) {
+      btn.setAttribute('aria-selected', String(btn.dataset.zptTab === tabId));
+    }
+    for (const panel of modal.querySelectorAll('[data-zpt-panel]')) {
+      panel.hidden = panel.dataset.zptPanel !== tabId;
+    }
+  }
+
   function previewAndControls() {
     if (!modal || !draft) return;
     for (const node of modal.querySelectorAll('[data-preset]')) {
-      node.setAttribute('aria-pressed', String(node.dataset.preset === draft.preset));
+      node.setAttribute('aria-pressed', String(draft.engine !== 'glaze' && node.dataset.preset === draft.preset));
     }
-    for (const node of modal.querySelectorAll('[data-pattern]')) {
-      node.setAttribute('aria-pressed', String(node.dataset.pattern === draft.pattern));
+    for (const node of modal.querySelectorAll('[data-glaze-master]')) {
+      node.setAttribute('aria-pressed', String(draft.engine === 'glaze' && node.dataset.glazeMaster === draft.glazeMaster));
     }
-    for (const node of modal.querySelectorAll('[data-ink]')) {
-      node.setAttribute('aria-pressed', String(node.dataset.ink === draft.ink));
+    for (const node of modal.querySelectorAll('[data-glaze-variant]')) {
+      node.setAttribute('aria-pressed', String(draft.engine === 'glaze' && node.dataset.glazeVariant === draft.glazeVariant));
     }
-    for (const node of modal.querySelectorAll('[data-ornament]')) {
-      node.setAttribute('aria-pressed', String(node.dataset.ornament === draft.ornament));
+    for (const node of modal.querySelectorAll('[data-glaze-mode]')) {
+      node.setAttribute('aria-pressed', String(node.dataset.glazeMode === (draft.glazeMode || effectiveMode(draft))));
     }
-    for (const node of modal.querySelectorAll('[data-font]')) {
-      node.setAttribute('aria-pressed', String(node.dataset.font === draft.font));
+    for (const [attr, val] of [
+      ['data-pattern', draft.pattern],
+      ['data-ink', draft.ink],
+      ['data-ornament', draft.ornament],
+      ['data-font', draft.font],
+      ['data-sidebar-tone', draft.sidebarTone],
+      ['data-canvas-pattern', draft.canvasPattern],
+      ['data-surface-mode', draft.surfaceMode],
+      ['data-composer-style', draft.composerStyle],
+      ['data-send-btn', draft.sendButtonStyle],
+      ['data-bubble-style', draft.bubbleStyle],
+      ['data-thinking-style', draft.thinkingStyle],
+    ]) {
+      for (const node of modal.querySelectorAll(`[${attr}]`)) {
+        node.setAttribute('aria-pressed', String(node.getAttribute(attr) === val));
+      }
     }
+    const kaitiBtn = modal.querySelector('[data-thinking-kaiti]');
+    if (kaitiBtn) kaitiBtn.setAttribute('aria-pressed', String(Boolean(draft.thinkingKaiti)));
+    const opacityInput = modal.querySelector('#zpt-composer-opacity');
+    if (opacityInput) opacityInput.value = String(draft.composerOpacity ?? 92);
+    const opacityVal = modal.querySelector('#zpt-composer-opacity-val');
+    if (opacityVal) opacityVal.textContent = `${draft.composerOpacity ?? 92}%`;
+    const brandInput = modal.querySelector('#zpt-brand-name-input');
+    if (brandInput && brandInput.value !== (draft.brandName || '')) brandInput.value = draft.brandName || '';
+
     for (const key of COLOR_KEYS) {
       const input = modal.querySelector(`[data-color="${key}"]`);
       if (input) input.value = draft.colors[key];
@@ -1225,7 +2251,11 @@
     const status = modal.querySelector('.zpt-status');
     if (status) {
       const patName = PATTERNS[draft.pattern]?.name || '远山云水';
-      status.textContent = `${PRESETS[draft.preset].name}${draft.custom ? '（自定义调色）' : ''} · 意境线条画：${patName} · 实时预览中`;
+      const title =
+        draft.engine === 'glaze' && draft.glazeVariant
+          ? `瓷釉 · ${GLAZE_PALETTES[draft.glazeVariant]?.zh || ''}${draft.glazeMaster ? `（${GLAZE_MASTER_PRESETS[draft.glazeMaster]?.name}）` : ''}`
+          : PRESETS[draft.preset].name;
+      status.textContent = `${title}${draft.custom ? '（自定义调色）' : ''} · 线条画：${patName} · 底纹：${CANVAS_PATTERNS[draft.canvasPattern]?.name || '素色'} · 实时预览中`;
     }
   }
 
@@ -1254,44 +2284,159 @@
   function openModal() {
     if (modal) return;
     lastFocus = document.activeElement;
-    draft = committed ? clone(committed) : makePreset(DEFAULT_PRESET);
+    draft = committed ? clone(committed) : makeGlazeTheme('ripple', 'dark', 'qianli');
+    activeTab = draft.engine === 'glaze' ? 'glaze' : 'classic';
+    const statsPrefs = window.__ZPT_STATS_API__?.getPrefs?.() || {
+      enabled: true,
+      showComposerBar: true,
+      showTurnBadge: true,
+      showContextPct: true,
+    };
+
     modal = document.createElement('div');
     modal.className = 'zpt-overlay';
     modal.innerHTML = `
       <section class="zpt-dialog" role="dialog" aria-modal="true" aria-labelledby="zpt-title">
         <header class="zpt-header">
           <div>
-            <div class="zpt-eyebrow"><span class="zpt-seal-badge">丹青</span> ZCODE · CHINESE AESTHETICS STUDIO</div>
-            <h2 id="zpt-title">中式美学与白描意境主题馆</h2>
-            <p class="zpt-note">10 套传统东方色谱 · 6 幅中式白描意境线条画 · 博古回纹装裱 · 全局侧栏与工作区深度适配（快捷键 Alt+Shift+T）</p>
+            <div class="zpt-eyebrow"><span class="zpt-seal-badge">瓷釉</span> ZCODE ENHANCER · 东方瓷釉主题工坊 v3.0</div>
+            <h2 id="zpt-title">瓷釉与中式美学主题工坊</h2>
+            <p class="zpt-note">融合 dsh-glaze-theme 6 套东方意境全案、16 套 OKLCH 莫兰迪瓷釉色板与 10 套经典白描主题，0% 空载显卡消耗（快捷键 Alt+Shift+T）</p>
           </div>
           <button class="zpt-close" aria-label="关闭并取消预览" type="button">×</button>
         </header>
+        <div class="zpt-tabs" role="tablist" aria-label="主题工坊分类">
+          <button type="button" class="zpt-tab-btn" role="tab" data-zpt-tab="glaze" aria-selected="false">瓷釉全案 · 16 色板</button>
+          <button type="button" class="zpt-tab-btn" role="tab" data-zpt-tab="classic" aria-selected="false">经典十雅 · 白描</button>
+          <button type="button" class="zpt-tab-btn" role="tab" data-zpt-tab="craft" aria-selected="false">器物意境 · 深度定制</button>
+          <button type="button" class="zpt-tab-btn" role="tab" data-zpt-tab="studio" aria-selected="false">遥测开关 · 珍藏分享</button>
+        </div>
         <div class="zpt-content">
-          <section aria-label="主题预设与线条画">
-            <div class="zpt-heading"><span>东方传统色谱（全中式主题）</span><span style="font-size:11px;font-weight:400;opacity:0.8">自动同步深浅模式与左侧导航栏</span></div>
-            <div class="zpt-presets">${Object.entries(PRESETS).map(([id, p]) => presetMarkup(id, p)).join('')}</div>
-            <div class="zpt-art-studio" aria-label="中式意境线条画与装裱">
-              <div class="zpt-sub-group">
-                <span class="zpt-sub-label">中式白描意境线条画（可自由搭配任意主题）</span>
-                <div class="zpt-chips">${Object.entries(PATTERNS).map(([id, pat]) => `<button type="button" class="zpt-chip" data-pattern="${id}" aria-pressed="false" title="${pat.desc}">${pat.name}</button>`).join('')}</div>
+          <section aria-label="主题配置面板">
+            <div class="zpt-tab-panel" data-zpt-panel="glaze">
+              <div class="zpt-heading">
+                <span>6 套东方意境全案预设（来自瓷釉主题）</span>
+                <span class="zpt-chips">
+                  <button type="button" class="zpt-chip" data-glaze-mode="dark" aria-pressed="false">玄墨深色</button>
+                  <button type="button" class="zpt-chip" data-glaze-mode="light" aria-pressed="false">宣纸浅色</button>
+                </span>
               </div>
-              <div class="zpt-sub-group" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-                <div>
-                  <span class="zpt-sub-label">线条墨韵浓淡</span>
-                  <div class="zpt-chips">${Object.entries(INK_LEVELS).map(([id, lv]) => `<button type="button" class="zpt-chip" data-ink="${id}" aria-pressed="false">${lv.name}</button>`).join('')}</div>
-                </div>
-                <div>
-                  <span class="zpt-sub-label">古典边框纹样</span>
-                  <div class="zpt-chips">${Object.entries(ORNAMENTS).map(([id, orn]) => `<button type="button" class="zpt-chip" data-ornament="${id}" aria-pressed="false" title="${orn.desc}">${orn.name}</button>`).join('')}</div>
+              <div class="zpt-presets" id="zpt-glaze-masters">${Object.entries(GLAZE_MASTER_PRESETS).map(([id, m]) => glazeMasterMarkup(id, m, draft.glazeMode || 'dark')).join('')}</div>
+              <div class="zpt-art-studio">
+                <span class="zpt-sub-label">16 套中国传统矿物瓷釉色板（支持深浅双模式自由切换）</span>
+                <div class="zpt-glaze-grid">
+                  ${Object.entries(GLAZE_PALETTES)
+                    .map(
+                      ([id, gp]) =>
+                        `<button type="button" class="zpt-glaze-swatch" data-glaze-variant="${id}" aria-pressed="false" title="${gp.poem}">
+                          <span class="zpt-glaze-dot" style="background:${oklchToHex(gp.accentD)}"></span>
+                          <span>${gp.zh}</span>
+                        </button>`
+                    )
+                    .join('')}
                 </div>
               </div>
-              <div class="zpt-sub-group">
-                <span class="zpt-sub-label">书卷字体韵味（仅调用本机字体栈）</span>
-                <div class="zpt-chips">${Object.entries(FONTS).map(([id, fn]) => `<button type="button" class="zpt-chip" data-font="${id}" aria-pressed="false">${fn.name}</button>`).join('')}</div>
+            </div>
+
+            <div class="zpt-tab-panel" data-zpt-panel="classic">
+              <div class="zpt-heading"><span>东方传统十雅色谱（经典白描版）</span><span style="font-size:11px;font-weight:400;opacity:0.8">自动同步深浅模式与左侧导航栏</span></div>
+              <div class="zpt-presets">${Object.entries(PRESETS).map(([id, p]) => presetMarkup(id, p)).join('')}</div>
+            </div>
+
+            <div class="zpt-tab-panel" data-zpt-panel="craft">
+              <div class="zpt-art-studio">
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">左侧栏基调（支持无界通透大连屏）</span>
+                  <div class="zpt-chips">${Object.entries(SIDEBAR_TONES).map(([id, st]) => `<button type="button" class="zpt-chip" data-sidebar-tone="${id}" aria-pressed="false" title="${st.desc}">${st.name}</button>`).join('')}</div>
+                </div>
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">全景静态国风底纹（0% 空载 GPU）</span>
+                  <div class="zpt-chips">${Object.entries(CANVAS_PATTERNS).map(([id, cp]) => `<button type="button" class="zpt-chip" data-canvas-pattern="${id}" aria-pressed="false" title="${cp.desc}">${cp.name}</button>`).join('')}</div>
+                </div>
+                <div class="zpt-sub-group" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                  <div>
+                    <span class="zpt-sub-label">表面材质</span>
+                    <div class="zpt-chips">${Object.entries(SURFACE_MODES).map(([id, sm]) => `<button type="button" class="zpt-chip" data-surface-mode="${id}" aria-pressed="false" title="${sm.desc}">${sm.name}</button>`).join('')}</div>
+                  </div>
+                  <div>
+                    <span class="zpt-sub-label">发送键造型</span>
+                    <div class="zpt-chips">${Object.entries(SEND_BUTTON_STYLES).map(([id, sb]) => `<button type="button" class="zpt-chip" data-send-btn="${id}" aria-pressed="false">${sb.name}</button>`).join('')}</div>
+                  </div>
+                </div>
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">输入框框体与不透明度（<span id="zpt-composer-opacity-val">92%</span>）</span>
+                  <div class="zpt-chips" style="margin-bottom:6px">${Object.entries(COMPOSER_STYLES).map(([id, cs]) => `<button type="button" class="zpt-chip" data-composer-style="${id}" aria-pressed="false" title="${cs.desc}">${cs.name}</button>`).join('')}</div>
+                  <input type="range" id="zpt-composer-opacity" min="50" max="100" step="1" value="${draft.composerOpacity ?? 92}" style="width:100%;accent-color:var(--zpt-accent,#e35c58)">
+                </div>
+                <div class="zpt-sub-group" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                  <div>
+                    <span class="zpt-sub-label">用户消息气泡</span>
+                    <div class="zpt-chips">${Object.entries(BUBBLE_STYLES).map(([id, bs]) => `<button type="button" class="zpt-chip" data-bubble-style="${id}" aria-pressed="false">${bs.name}</button>`).join('')}</div>
+                  </div>
+                  <div>
+                    <span class="zpt-sub-label">思考过程卡片</span>
+                    <div class="zpt-chips">
+                      ${Object.entries(THINKING_STYLES).map(([id, ts]) => `<button type="button" class="zpt-chip" data-thinking-style="${id}" aria-pressed="false">${ts.name}</button>`).join('')}
+                      <button type="button" class="zpt-chip" data-thinking-kaiti="toggle" aria-pressed="false">楷体手批</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">右下角白描意境线条画</span>
+                  <div class="zpt-chips">${Object.entries(PATTERNS).map(([id, pat]) => `<button type="button" class="zpt-chip" data-pattern="${id}" aria-pressed="false" title="${pat.desc}">${pat.name}</button>`).join('')}</div>
+                </div>
+                <div class="zpt-sub-group" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                  <div>
+                    <span class="zpt-sub-label">线条墨韵浓淡</span>
+                    <div class="zpt-chips">${Object.entries(INK_LEVELS).map(([id, lv]) => `<button type="button" class="zpt-chip" data-ink="${id}" aria-pressed="false">${lv.name}</button>`).join('')}</div>
+                  </div>
+                  <div>
+                    <span class="zpt-sub-label">古典边框纹样</span>
+                    <div class="zpt-chips">${Object.entries(ORNAMENTS).map(([id, orn]) => `<button type="button" class="zpt-chip" data-ornament="${id}" aria-pressed="false" title="${orn.desc}">${orn.name}</button>`).join('')}</div>
+                  </div>
+                </div>
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">书卷字体韵味 & 侧栏自定义名称</span>
+                  <div class="zpt-chips" style="margin-bottom:6px">${Object.entries(FONTS).map(([id, fn]) => `<button type="button" class="zpt-chip" data-font="${id}" aria-pressed="false">${fn.name}</button>`).join('')}</div>
+                  <input type="text" id="zpt-brand-name-input" maxlength="40" placeholder="可选：左上角显示自定义品牌名（如：凡人修仙传）" style="width:100%;padding:6px 10px;border-radius:6px;font-size:12px">
+                </div>
+              </div>
+            </div>
+
+            <div class="zpt-tab-panel" data-zpt-panel="studio">
+              <div class="zpt-art-studio">
+                <div class="zpt-sub-group">
+                  <span class="zpt-sub-label">会话遥测统计（Token 速度 · 缓存命中率 · 总用量）</span>
+                  <div class="zpt-chips">
+                    <button type="button" class="zpt-chip" data-stats-toggle="enabled" aria-pressed="${String(statsPrefs.enabled)}">启用遥测模块</button>
+                    <button type="button" class="zpt-chip" data-stats-toggle="showComposerBar" aria-pressed="${String(statsPrefs.showComposerBar)}">底部状态栏</button>
+                    <button type="button" class="zpt-chip" data-stats-toggle="showTurnBadge" aria-pressed="${String(statsPrefs.showTurnBadge)}">单轮用量徽章</button>
+                    <button type="button" class="zpt-chip" data-stats-toggle="showContextPct" aria-pressed="${String(statsPrefs.showContextPct)}">上下文占用 %</button>
+                  </div>
+                  <p class="zpt-note" style="margin-top:6px">只读解析本地 ~/.zcode/cli/db/db.sqlite 与 rollout 日志，零网络请求、空闲零轮询。</p>
+                </div>
+                <div class="zpt-sub-group" style="margin-top:14px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="zpt-sub-label" style="margin:0">我的收藏方案 & 分享导入导出</span>
+                    <div style="display:flex;gap:6px">
+                      <button type="button" class="zpt-chip" id="zpt-save-slot-btn">+ 收藏当前</button>
+                      <button type="button" class="zpt-chip" id="zpt-export-btn">导出分享</button>
+                      <button type="button" class="zpt-chip" id="zpt-import-toggle-btn">导入配置</button>
+                    </div>
+                  </div>
+                  <div class="zpt-slots-bar" id="zpt-slots-list"></div>
+                  <div class="zpt-io-box" id="zpt-io-box">
+                    <textarea class="zpt-io-input" id="zpt-io-textarea" placeholder="在此粘贴主题 JSON 配置以导入，或点击上方「导出分享」生成配置..."></textarea>
+                    <div style="display:flex;justify-content:flex-end;gap:6px">
+                      <button type="button" class="zpt-chip" id="zpt-io-copy-btn">复制 JSON</button>
+                      <button type="button" class="zpt-chip" id="zpt-io-apply-btn">解析并预览导入</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
+
           <section aria-label="自定义颜色与画卷预览">
             <div class="zpt-heading"><span>十三色精细调色盘</span><span style="font-size:11px;font-weight:400;opacity:0.8">修改即时渲染</span></div>
             <div class="zpt-editor">
@@ -1299,39 +2444,22 @@
               <div class="zpt-preview" aria-label="模拟界面与白描预览">
                 <div class="zpt-preview-art" aria-hidden="true"></div>
                 <div class="zpt-preview-top">
-                  <span><i class="zpt-preview-dot"></i>ZCode · 丹青画卷预览</span>
+                  <span><i class="zpt-preview-dot"></i>ZCode · 瓷釉丹青预览</span>
                   <span class="zpt-preview-seal">山河</span>
                 </div>
                 <div class="zpt-preview-pane">
                   <div class="zpt-preview-sidebar">
                     <span>← 返回工作区</span>
-                    <span style="opacity:0.75">● 外观设置</span>
+                    <span style="opacity:0.75">● 瓷釉主题</span>
                   </div>
                   <div class="zpt-preview-card">
                     <strong>东方美学工作台</strong><br>
-                    <span style="opacity:0.8;font-size:9.5px">左侧栏与主视图色彩、白描底纹浑然一体</span><br>
+                    <span style="opacity:0.8;font-size:9.5px">瓷釉底纹与白描意境实时联动</span><br>
                     <span class="zpt-preview-btn">挥毫运行 →</span>
                   </div>
                 </div>
                 <div class="zpt-preview-code"><span style="color:var(--preview-keyword)">const</span> <span style="color:var(--preview-function)">paintScroll</span> = <span style="color:var(--preview-string)">"千里江山"</span>; <span style="color:var(--preview-comment);font-style:italic">// 意境成画</span></div>
-              </div>
-              <div class="zpt-sub-group" style="margin-top:12px">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="zpt-sub-label" style="margin:0">我的收藏方案 & 分享导入导出</span>
-                  <div style="display:flex;gap:6px">
-                    <button type="button" class="zpt-chip" id="zpt-save-slot-btn">+ 收藏当前</button>
-                    <button type="button" class="zpt-chip" id="zpt-export-btn">导出分享</button>
-                    <button type="button" class="zpt-chip" id="zpt-import-toggle-btn">导入配置</button>
-                  </div>
-                </div>
-                <div class="zpt-slots-bar" id="zpt-slots-list"></div>
-                <div class="zpt-io-box" id="zpt-io-box">
-                  <textarea class="zpt-io-input" id="zpt-io-textarea" placeholder="在此粘贴主题 JSON 配置以导入，或点击上方「导出分享」生成配置..."></textarea>
-                  <div style="display:flex;justify-content:flex-end;gap:6px">
-                    <button type="button" class="zpt-chip" id="zpt-io-copy-btn">复制 JSON</button>
-                    <button type="button" class="zpt-chip" id="zpt-io-apply-btn">解析并预览导入</button>
-                  </div>
-                </div>
+                <div class="zpt-preview-stats">⚡ 2 轮 5 步 · 63 tok/s &nbsp;|&nbsp; ◈ 32.3K tok · 缓存命中 65%</div>
               </div>
             </div>
           </section>
@@ -1347,66 +2475,151 @@
       </section>`;
     document.body.appendChild(modal);
 
-    const setPreset = (id) => {
-      draft = makePreset(id);
+    modal.querySelectorAll('[data-zpt-tab]').forEach((btn) =>
+      btn.addEventListener('click', () => switchTab(btn.dataset.zptTab))
+    );
+
+    const applyUpdate = (mutator) => {
+      mutator();
       applyTheme(draft);
       previewAndControls();
     };
+
     modal.querySelectorAll('[data-preset]').forEach((node) =>
-      node.addEventListener('click', () => setPreset(node.dataset.preset))
+      node.addEventListener('click', () =>
+        applyUpdate(() => {
+          draft = makePreset(node.dataset.preset);
+        })
+      )
     );
-    modal.querySelectorAll('[data-pattern]').forEach((node) =>
-      node.addEventListener('click', () => {
-        const pat = node.dataset.pattern;
-        if (PATTERNS[pat]) {
-          draft.pattern = pat;
-          draft.custom = true;
-          applyTheme(draft);
-          previewAndControls();
-        }
+
+    modal.querySelectorAll('[data-glaze-master]').forEach((node) =>
+      node.addEventListener('click', () =>
+        applyUpdate(() => {
+          const mode = draft.glazeMode || effectiveMode(draft);
+          const masterId = node.dataset.glazeMaster;
+          const m = GLAZE_MASTER_PRESETS[masterId];
+          if (m) draft = makeGlazeTheme(m.variant, mode, masterId);
+        })
+      )
+    );
+
+    modal.querySelectorAll('[data-glaze-variant]').forEach((node) =>
+      node.addEventListener('click', () =>
+        applyUpdate(() => {
+          const v = node.dataset.glazeVariant;
+          const mode = draft.glazeMode || effectiveMode(draft);
+          if (GLAZE_PALETTES[v]) {
+            draft.engine = 'glaze';
+            draft.glazeVariant = v;
+            draft.glazeMode = mode;
+            draft.glazeMaster = '';
+            draft.custom = false;
+            draft.preset = GLAZE_TO_CLASSIC_PRESET[v] || DEFAULT_PRESET;
+            draft.colors = glazeColorsFor(v, mode);
+            if (draft.canvasPattern === 'none') draft.canvasPattern = 'ambience';
+            if (draft.composerStyle === 'native') draft.composerStyle = 'porcelain';
+            if (draft.thinkingStyle === 'native') draft.thinkingStyle = 'scroll-note';
+          }
+        })
+      )
+    );
+
+    modal.querySelectorAll('[data-glaze-mode]').forEach((node) =>
+      node.addEventListener('click', () =>
+        applyUpdate(() => {
+          const mode = node.dataset.glazeMode === 'light' ? 'light' : 'dark';
+          const v = draft.glazeVariant || 'ripple';
+          draft.engine = 'glaze';
+          draft.glazeVariant = v;
+          draft.glazeMode = mode;
+          draft.custom = false;
+          draft.colors = glazeColorsFor(v, mode);
+          const mastersBox = modal.querySelector('#zpt-glaze-masters');
+          if (mastersBox) {
+            mastersBox.innerHTML = Object.entries(GLAZE_MASTER_PRESETS)
+              .map(([id, m]) => glazeMasterMarkup(id, m, mode))
+              .join('');
+            mastersBox.querySelectorAll('[data-glaze-master]').forEach((btn) =>
+              btn.addEventListener('click', () =>
+                applyUpdate(() => {
+                  const mid = btn.dataset.glazeMaster;
+                  const mm = GLAZE_MASTER_PRESETS[mid];
+                  if (mm) draft = makeGlazeTheme(mm.variant, draft.glazeMode || 'dark', mid);
+                })
+              )
+            );
+          }
+        })
+      )
+    );
+
+    const bindChipGroup = (attr, validMap, field) => {
+      modal.querySelectorAll(`[${attr}]`).forEach((node) =>
+        node.addEventListener('click', () => {
+          const val = node.getAttribute(attr);
+          if (hasOwn(validMap, val)) {
+            applyUpdate(() => {
+              draft[field] = val;
+              if (field === 'pattern' || field === 'ink' || field === 'ornament' || field === 'font') {
+                draft.custom = true;
+              }
+            });
+          }
+        })
+      );
+    };
+
+    bindChipGroup('data-pattern', PATTERNS, 'pattern');
+    bindChipGroup('data-ink', INK_LEVELS, 'ink');
+    bindChipGroup('data-ornament', ORNAMENTS, 'ornament');
+    bindChipGroup('data-font', FONTS, 'font');
+    bindChipGroup('data-sidebar-tone', SIDEBAR_TONES, 'sidebarTone');
+    bindChipGroup('data-canvas-pattern', CANVAS_PATTERNS, 'canvasPattern');
+    bindChipGroup('data-surface-mode', SURFACE_MODES, 'surfaceMode');
+    bindChipGroup('data-composer-style', COMPOSER_STYLES, 'composerStyle');
+    bindChipGroup('data-send-btn', SEND_BUTTON_STYLES, 'sendButtonStyle');
+    bindChipGroup('data-bubble-style', BUBBLE_STYLES, 'bubbleStyle');
+    bindChipGroup('data-thinking-style', THINKING_STYLES, 'thinkingStyle');
+
+    modal.querySelector('[data-thinking-kaiti]')?.addEventListener('click', () =>
+      applyUpdate(() => {
+        draft.thinkingKaiti = !draft.thinkingKaiti;
       })
     );
-    modal.querySelectorAll('[data-ink]').forEach((node) =>
-      node.addEventListener('click', () => {
-        const ink = node.dataset.ink;
-        if (INK_LEVELS[ink]) {
-          draft.ink = ink;
-          draft.custom = true;
-          applyTheme(draft);
-          previewAndControls();
-        }
+
+    modal.querySelector('#zpt-composer-opacity')?.addEventListener('input', (e) =>
+      applyUpdate(() => {
+        draft.composerOpacity = Number(e.target.value) || 92;
       })
     );
-    modal.querySelectorAll('[data-ornament]').forEach((node) =>
-      node.addEventListener('click', () => {
-        const orn = node.dataset.ornament;
-        if (ORNAMENTS[orn]) {
-          draft.ornament = orn;
-          draft.custom = true;
-          applyTheme(draft);
-          previewAndControls();
-        }
+
+    modal.querySelector('#zpt-brand-name-input')?.addEventListener('input', (e) =>
+      applyUpdate(() => {
+        const cleaned = cleanBrandName(e.target.value);
+        if (cleaned !== null) draft.brandName = cleaned;
       })
     );
-    modal.querySelectorAll('[data-font]').forEach((node) =>
-      node.addEventListener('click', () => {
-        const fn = node.dataset.font;
-        if (FONTS[fn]) {
-          draft.font = fn;
-          draft.custom = true;
-          applyTheme(draft);
-          previewAndControls();
-        }
+
+    modal.querySelectorAll('[data-stats-toggle]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-stats-toggle');
+        const api = window.__ZPT_STATS_API__;
+        if (!key || !api) return;
+        const cur = api.getPrefs();
+        const next = api.setPrefs({ ...cur, [key]: !cur[key] });
+        btn.setAttribute('aria-pressed', String(Boolean(next[key])));
       })
     );
+
     modal.querySelectorAll('[data-color]').forEach((node) =>
       node.addEventListener('input', () => {
         const { color } = node.dataset;
         if (COLOR_KEYS.includes(color) && isHex(node.value)) {
-          draft.colors[color] = node.value.toUpperCase();
-          draft.custom = true;
-          applyTheme(draft);
-          previewAndControls();
+          applyUpdate(() => {
+            draft.colors[color] = node.value.toUpperCase();
+            draft.custom = true;
+          });
         }
       })
     );
@@ -1429,16 +2642,19 @@
         const idx = Number(pill.dataset.slotLoad);
         const slots = readSlots();
         if (slots[idx]?.theme) {
-          draft = clone(slots[idx].theme);
-          applyTheme(draft);
-          previewAndControls();
+          applyUpdate(() => {
+            draft = clone(slots[idx].theme);
+          });
         }
       }
     });
 
     modal.querySelector('#zpt-save-slot-btn')?.addEventListener('click', () => {
       const slots = readSlots();
-      const baseName = PRESETS[draft.preset]?.name || '中式主题';
+      const baseName =
+        draft.engine === 'glaze' && draft.glazeVariant
+          ? GLAZE_PALETTES[draft.glazeVariant]?.zh || '瓷釉'
+          : PRESETS[draft.preset]?.name || '中式主题';
       const patName = PATTERNS[draft.pattern]?.name || '';
       const title = `${baseName}·${patName.slice(0, 2)}#${slots.length + 1}`;
       slots.unshift({ title, theme: clone(draft) });
@@ -1460,7 +2676,7 @@
         navigator.clipboard?.writeText(ioTextarea.value);
       } catch (_e) {}
       const status = modal.querySelector('.zpt-status');
-      if (status) status.textContent = '已生成当前中式主题 JSON 配置，可复制分享给他人';
+      if (status) status.textContent = '已生成当前主题 JSON 配置，可复制分享给他人';
     });
     modal.querySelector('#zpt-import-toggle-btn')?.addEventListener('click', () => {
       if (!ioBox) return;
@@ -1485,9 +2701,9 @@
           if (status) status.textContent = '⚠️ 导入失败：JSON 格式或颜色值不合法';
           return;
         }
-        draft = clone(parsed);
-        applyTheme(draft);
-        previewAndControls();
+        applyUpdate(() => {
+          draft = clone(parsed);
+        });
         if (status) status.textContent = `✅ 已成功导入并预览「${PRESETS[draft.preset].name}」，点击应用主题即可保存`;
       } catch (_e) {
         if (status) status.textContent = '⚠️ 导入失败：请检查 JSON 语法是否完整';
@@ -1518,6 +2734,8 @@
         event.preventDefault();
       }
     });
+
+    switchTab(activeTab);
     applyTheme(draft);
     previewAndControls();
     modal.querySelector('.zpt-close').focus();
@@ -1525,12 +2743,15 @@
 
   function themeSummary() {
     if (!committed) return '当前：跟随 ZCode 官方主题';
-    const presetName = PRESETS[committed.preset]?.name || committed.preset;
+    const baseName =
+      committed.engine === 'glaze' && committed.glazeVariant
+        ? `瓷釉·${GLAZE_PALETTES[committed.glazeVariant]?.zh || committed.glazeVariant}${committed.glazeMaster ? `（${GLAZE_MASTER_PRESETS[committed.glazeMaster]?.name || ''}）` : ''}`
+        : PRESETS[committed.preset]?.name || committed.preset;
     const patName = PATTERNS[committed.pattern]?.name;
     const suffix = committed.custom ? '（自定义）' : '';
     return patName && committed.pattern !== 'none'
-      ? `当前：${presetName}${suffix} · 线条画：${patName}`
-      : `当前：${presetName}${suffix}`;
+      ? `当前：${baseName}${suffix} · 线条画：${patName}`
+      : `当前：${baseName}${suffix}`;
   }
 
   function refreshSettingsLabel() {
@@ -1549,7 +2770,7 @@
     row.innerHTML = `
       <div class="zpt-settings-layout">
         <div>
-          <div class="zpt-settings-title"><span class="zpt-seal-badge">丹青</span> 自定义中式主题与意境画</div>
+          <div class="zpt-settings-title"><span class="zpt-seal-badge">瓷釉</span> 自定义中式主题与瓷釉工坊</div>
           <div class="zpt-settings-desc" id="zpt-settings-current"></div>
         </div>
         <button id="zpt-settings-open" type="button" aria-label="打开自定义主题管理器">
@@ -1577,16 +2798,15 @@
         }
       });
     }
-    let scheduled = false;
+    let refreshTimer = null;
     const refresh = () => {
-      if (scheduled) return;
-      scheduled = true;
-      const defer = window.requestAnimationFrame || ((cb) => setTimeout(cb, 80));
-      defer(() => {
-        scheduled = false;
+      if (refreshTimer) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
         mountSettingsEntry();
         mountShellTheme();
-      });
+        if (committed?.brandName) syncBrandBadge(committed.brandName);
+      }, 350);
     };
     const observer = new MutationObserver(refresh);
     observer.observe(document.body, { childList: true, subtree: true });
@@ -1595,12 +2815,25 @@
   if (window.__ZPT_TEST_MODE__) {
     window.__ZPT_TEST_API__ = {
       PRESETS,
+      GLAZE_PALETTES,
+      GLAZE_MASTER_PRESETS,
+      GLAZE_TO_CLASSIC_PRESET,
+      SIDEBAR_TONES,
+      CANVAS_PATTERNS,
+      SURFACE_MODES,
+      COMPOSER_STYLES,
+      SEND_BUTTON_STYLES,
+      BUBBLE_STYLES,
+      THINKING_STYLES,
       LEGACY_PRESET_MAP,
       PATTERNS,
       INK_LEVELS,
       ORNAMENTS,
       FONTS,
       COLOR_KEYS,
+      oklchToHex,
+      glazeColorsFor,
+      makeGlazeTheme,
       valid,
       makePreset,
       readStored,
