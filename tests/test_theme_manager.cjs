@@ -399,3 +399,14 @@ test('seamless wide-screen CSS unifies sidebar and conversation frame without di
   assert.match(SOURCE, /:not\(\[data-zpt-sidebar-tone="seamless"\]\)/);
   assert.match(SOURCE, /\[data-workspace-shell="true"\] #content/);
 });
+
+test('thinking-kaiti font applies only to reasoning blocks, never streaming assistant history containers', () => {
+  assert.match(
+    SOURCE,
+    /\[data-zpt-thinking-kaiti="true"\]\s*:is\(\[data-testid\^="chat-reasoning-content"\],\s*\[data-reasoning-content="true"\]\)/
+  );
+  assert.doesNotMatch(
+    SOURCE,
+    /\[data-zpt-thinking-kaiti="true"\][^{]*chat-assistant-history-content/
+  );
+});

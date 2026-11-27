@@ -1573,7 +1573,7 @@
       padding: 2px 0 2px 10px;
       border-left: 2px solid var(--zpt-accent);
     }
-    html[data-zpt-theme-active="true"][data-zpt-thinking-kaiti="true"] :is([data-testid^="chat-reasoning-content"], [data-testid^="chat-assistant-history-content"]) {
+    html[data-zpt-theme-active="true"][data-zpt-thinking-kaiti="true"] :is([data-testid^="chat-reasoning-content"], [data-reasoning-content="true"]) {
       font-family: "LXGW WenKai", "Kaiti SC", "STKaiti", "楷体", serif !important;
     }
 
