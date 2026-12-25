@@ -1,8 +1,8 @@
-# ✨ ZCode Enhancer · 瓷釉主题工坊、会话遥测与模型增强工具 (v3.0)
+# ✨ ZCode Enhancer · 瓷釉主题工坊、会话遥测与模型增强工具 (v3.1.0)
 
 [![CI](https://github.com/lbg2002/zcode-model-puller/actions/workflows/ci.yml/badge.svg)](https://github.com/lbg2002/zcode-model-puller/actions/workflows/ci.yml) ![MIT](https://img.shields.io/badge/License-MIT-blue) ![Linux](https://img.shields.io/badge/Linux-Ubuntu%20.deb-informational)
 
-> **ZCode Enhancer** 是面向 [ZCode](https://zcode.z.ai) 的第三方增强插件集，集成了**会话 Token 实时遥测栏**、移植自 [`dsh-glaze-theme`](https://github.com/lbg2002/dsh-glaze-theme) 的**瓷釉东方美学主题系统（v3.0）**与**增强版自定义模型拉取器**。支持在对话输入区下方实时显示 **Token 生成速度（`tok/s`）、提示词缓存命中率（`%`）、累计总用量、上下文占比与点击详情弹窗**；内置 **6 套东方意境全案预设 + 16 套 OKLCH 莫兰迪瓷釉色板 + 10 套经典白描主题**；并为 OpenAI 兼容供应商提供一键拉取 `/models`、多级推理配置与同步清理功能。本仓库源自 [HHQ-666/zcode-model-puller](https://github.com/HHQ-666/zcode-model-puller) 的深度扩展 Fork，支持 Linux `.deb` 一键安装、SHA-256 版本化备份及可选的 systemd 自动维护；不是 ZCode 官方项目。
+> **ZCode Enhancer** 是面向 [ZCode](https://zcode.z.ai) 的第三方增强插件集，集成了**会话 Token 实时遥测栏**、移植自 [`dsh-glaze-theme`](https://github.com/lbg2002/dsh-glaze-theme) 的**瓷釉东方美学主题系统（v3.1）**与**增强版自定义模型拉取器**。支持在对话输入区下方实时显示 **Token 生成速度（`tok/s`）、提示词缓存命中率（`%`）、累计总用量、上下文占比与点击详情弹窗**；内置 **6 套东方意境全案预设 + 16 套 OKLCH 莫兰迪瓷釉色板 + 10 套经典白描主题**；并为 OpenAI 兼容供应商提供一键拉取 `/models`、多级推理配置与同步清理功能。本仓库源自 [HHQ-666/zcode-model-puller](https://github.com/HHQ-666/zcode-model-puller) 的深度扩展 Fork，支持 Linux `.deb` 一键安装、SHA-256 版本化备份及可选的 systemd 自动维护；不是 ZCode 官方项目。
 
 **项目展示名：** ZCode Enhancer（原项目 ZCode Model Puller）。为保留 Fork 关系、已有安装路径和 systemd 服务兼容性，当前 GitHub 仓库 URL 仍为 `lbg2002/zcode-model-puller`，旧脚本与服务名保持不变。
 
@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | **会话 Token 实时遥测栏 (v3.0)** | 对话框底部实时展示 `轮次/步数 · tok/s（对齐 DSH 纯解码公式）· 总 token · 缓存命中率% · 上下文%`，弹窗拆解 `TTFT / 纯解码 / 模型耗时 / 工具耗时` 与每步明细（0% 空闲轮询，TTFT 日志增量缓存，只读 `db.sqlite`、`rollout/*.jsonl` 与 `log/zcode-*.jsonl`） | 已内置并支持独立开关 |
 | **瓷釉东方美学系统 (`dsh-glaze-theme`)** | 完整移植 6 套东方意境全案（兰亭水墨、千里江山、敦煌飞天、紫禁丹宸、江南听竹、宋韵汝窑）与 16 套 OKLCH 莫兰迪瓷釉色板（均支持深/浅双模式），0% 空载显卡消耗 | 已集成并适配 ZCode DOM |
-| **深度 UI 器物意境定制** | 支持左侧栏「分明书案 / 沉檀深栏 / 无界通透（大连屏贯通）」、5 种全景静态国风底纹、4 种输入框造型与不透明度滑块、3 种发送键与用户气泡造型、思考过程「批/简」样式与楷体手批 | 支持 4-Tab 工坊实时预览 |
+| **深度 UI 器物意境定制** | 支持首页自定义欢迎语、左侧栏「分明书案 / 沉檀深栏 / 无界通透（大连屏贯通）」、5 种全景静态国风底纹、4 种输入框造型与不透明度滑块、3 种发送键与用户气泡造型、思考过程「批/简」样式与楷体手批 | 支持 4-Tab 工坊实时预览 |
 | **经典十雅主题 & 白描线条画** | 保留墨韵寒香等 10 套经典全中式配色、6 幅动态着色 SVG 白描画、回纹博古角花 / 宋式双阑框线、6 个珍藏槽位与 JSON 导入导出，快捷键 `Alt+Shift+T` | 完全向后兼容 |
 | **模型拉取 & 多级推理深度配置 (v2.1)** | 自动跟随当前主题配色；一键拉取 `/models`、支持家族筛选、同步清理；新增 **🧠 推理分级**，支持 ChatGPT 风格 `none / low / medium / high / xhigh` 等预设与自定义档位，自动规避 ZCode 智能/手动规则冲突 | Ubuntu / macOS 均可用 |
 | **Linux `.deb` 安全安装与自动维护** | 支持 `/opt/ZCode/resources/app.asar` 暂存构建、SHA-256 备份还原，以及可选的 `zcode-puller` 低权限账号 systemd 定时维护 | 已通过 Python + Node 完整测试 |

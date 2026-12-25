@@ -1,5 +1,5 @@
 /**
- * ZCode Theme Manager - Glaze Porcelain & Chinese Classical Aesthetics Edition (v3.0.0)
+ * ZCode Theme Manager - Glaze Porcelain & Chinese Classical Aesthetics Edition (v3.1.0)
  * Integrates dsh-glaze-theme (16 OKLCH Morandi palettes, 6 Oriental master presets,
  * panoramic canvas textures, seamless/deep/layered sidebar tones, composer/bubble/thinking
  * craft styles, 0% idle GPU) alongside the 10 classic Chinese presets &白描 line-art.
@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  const VERSION = '3.0.0';
+  const VERSION = '3.1.0';
   const STORAGE_KEY = 'zcode-puller-theme-v1';
   const SLOTS_STORAGE_KEY = 'zcode-puller-theme-slots-v1';
   const LEGACY_COLOR_KEYS = ['background', 'sidebar', 'panel', 'card', 'foreground', 'accent', 'border'];

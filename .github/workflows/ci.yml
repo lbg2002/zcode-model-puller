@@ -98,3 +98,24 @@ jobs:
           assert stats_up_to_date(asar), "token stats file is missing or mismatched"
           print("End-to-end staged upgrade and content fingerprint passed")
           PY
+
+  release-v3-1-0:
+    needs: [unit-and-syntax, asar-cli-compatibility]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release ZCode Enhancer v3.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish tested source and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=ZCode-Enhancer-v3.1.0.tar.gz
+          git archive --format=tar.gz --prefix=ZCode-Enhancer-v3.1.0/ -o "$file" "$GITHUB_SHA"
+          sha256sum "$file" > "$file.sha256"
+          gh release create v3.1.0 "$file" "$file.sha256" --target "$GITHUB_SHA" --title 'ZCode Enhancer v3.1.0 · 首页欢迎语与桌面主题优化' --notes-file RELEASE_NOTES.md --latest
+          gh release view v3.1.0 --json url,isDraft,isPrerelease,assets

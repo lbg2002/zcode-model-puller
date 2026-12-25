@@ -2,6 +2,10 @@
 
 All notable changes for this downstream fork are documented here. The fork preserves the upstream MIT license and credits its author.
 
+## 2026-12-25 — ZCode Enhancer v3.1.0
+- Restore transparent desktop corners, remove redundant sidebar and suggestion outlines, and use a background-only selection with visible keyboard focus.
+- Add a customizable home greeting with native sizing and fallback. Keep personal labels across built-in presets and reuse connected settings sidebars.
+
 ## 2026-11-26 — ZCode Enhancer v3.0.0 (Token Telemetry Bar & `dsh-glaze-theme` Porcelain Aesthetics)
 - **Session Token Telemetry Module (`zcode-token-stats.js`)**: Added a DSH-style telemetry bar below ZCode's composer (`[data-testid="v4-composer"]`) showing conversation turns/steps, generation speed (`tok/s`), total token usage, prompt cache hit rate (`%`), and context window percentage, plus a click-to-open detail popover with per-step breakdown and display toggles (no per-turn pill clutter; throttled observers and active-only polling for zero idle CPU/GPU).
 - **Read-Only Main-Process Telemetry IPC (`inject_tool.py`)**: Added `zcode:puller:get-session-stats` and active session tracking (`SyncActiveTaskSession` -> `zcode:puller:active-session`) reading `~/.zcode/cli/db/db.sqlite` via `node:sqlite` (`readOnly: true`), `~/.zcode/cli/rollout/model-io-*.jsonl` (with defensive nested `cached_tokens` fallbacks), and `~/.zcode/cli/log/zcode-YYYY-MM-DD.jsonl` (`ttft.model.first_content` / `ttft.model.completed`, cached by file `mtimeMs` + `size`) to compute DSH-exact pure-decode `tok/s` (`decodeMs = totalMs - ttftMs`), TTFT, LLM/tool durations, and cache hit rate with zero idle polling.
