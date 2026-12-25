@@ -410,3 +410,47 @@ test('thinking-kaiti font applies only to reasoning blocks, never streaming assi
     /\[data-zpt-thinking-kaiti="true"\][^{]*chat-assistant-history-content/
   );
 });
+
+test('custom greeting survives storage, follows the native size probe and resets cleanly', () => {
+  const api = fixture();
+  const theme = api.makeGlazeTheme('qianli', 'light', 'qianli');
+  delete theme.greeting;
+  assert.equal(api.valid(theme).greeting, '');
+  assert.equal(api.valid({ ...theme, greeting: '<img>' }), null);
+  assert.equal(api.valid({ ...theme, greeting: 1 }), null);
+  const greeting = '今天写点什么？ "Z"';
+  const clean = api.valid({ ...theme, greeting: '  ' + greeting + '\n' });
+  assert.equal(clean.greeting, greeting);
+  assert.ok(api.persist(clean));
+  api.applyTheme(api.readStored());
+  assert.equal(api.props.get('--zpt-greeting'), JSON.stringify(greeting));
+  assert.equal(api.attrs.get('data-zpt-has-greeting'), 'true');
+  assert.match(SOURCE, /data-v4-draft-greeting="true"\] > span\[aria-hidden="true"\] > span::after/);
+  api.applyTheme(theme);
+  assert.ok(!api.attrs.has('data-zpt-has-greeting'));
+  api.applyTheme(clean);
+  api.applyTheme(null);
+  assert.equal(api.props.size, 0);
+});
+
+test('rounded desktop frame has no opaque underlay and sidebar retains keyboard focus', () => {
+  assert.match(SOURCE, /:has\(\[data-desktop-window-frame="true"\]\) :is\(body,#root\)\s*\{\s*background: transparent !important/);
+  assert.doesNotMatch(SOURCE, /inset 3px 0 0 var\(--zpt-accent\)/);
+  assert.match(SOURCE, /\[data-draft-suggested-prompt\]\s*\{\s*border-color: transparent/);
+  assert.match(SOURCE, /:focus-visible\s*\{\s*outline: 2px solid var\(--zpt-accent\)/);
+});
+
+test('connected settings sidebar does not repeat layout measurement', () => {
+  let reads = 0;
+  const sidebar = {
+    isConnected: true,
+    matches: (selector) => selector === '[data-active-section] > aside',
+    getBoundingClientRect: () => { reads++; return { left: 0, top: 0, width: 260, height: 800 }; },
+    setAttribute() {},
+    getAttribute: () => 'true',
+  };
+  const api = fixture({}, { querySelectorAll: () => [sidebar] });
+  api.mountShellTheme();
+  api.mountShellTheme();
+  assert.equal(reads, 1);
+});

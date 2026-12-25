@@ -118,3 +118,9 @@ node --check zcode-model-puller.js
 node --test tests/test_theme_manager.cjs tests/test_token_stats.cjs
 python3 -m unittest discover -s tests -v
 ```
+
+### 首页欢迎语与侧栏
+
+按 **Alt + Shift + T**，打开「器物意境 · 深度定制」中的「首页欢迎语」。输入最多 40 个字符，保存后生效。清空并保存可恢复 ZCode 自带的分时问候。切换内置配色会保留侧栏名称和欢迎语。主题导出包含这两项，分享前请检查个人信息。
+
+桌面背景由原生窗口框架绘制。通栏模式隐藏设置外框，侧栏以背景深浅区分悬停和选中，键盘导航仍显示焦点轮廓。验证时请分别检查普通窗口、最大化、浅色和深色模式，确认新建任务的快捷按钮、设置搜索与返回工作区操作正常。

@@ -974,6 +974,7 @@
     bubbleStyle: hasOwn(BUBBLE_STYLES, p.bubbleStyle) ? p.bubbleStyle : 'glaze',
     thinkingStyle: hasOwn(THINKING_STYLES, p.thinkingStyle) ? p.thinkingStyle : 'native',
     thinkingKaiti: Boolean(p.thinkingKaiti),
+    greeting: p.greeting || '',
     brandName: typeof p.brandName === 'string' ? p.brandName : '',
     colors: { ...p.colors },
   });
@@ -1023,7 +1024,8 @@
     if (obj.thinkingKaiti !== undefined && typeof obj.thinkingKaiti !== 'boolean') return null;
     const thinkingKaiti = Boolean(obj.thinkingKaiti);
     const brandName = cleanBrandName(obj.brandName);
-    if (brandName === null) return null;
+    const greeting = cleanBrandName(obj.greeting);
+    if (brandName === null || greeting === null) return null;
 
     const glazeMeta = {
       engine,
@@ -1040,6 +1042,7 @@
       thinkingStyle,
       thinkingKaiti,
       brandName,
+      greeting,
     };
 
     if (obj.custom !== true) {
@@ -1139,6 +1142,7 @@
       thinkingStyle: 'native',
       thinkingKaiti: false,
       brandName: '',
+      greeting: '',
       colors: { ...p.colors },
     };
   };
@@ -1169,6 +1173,7 @@
       thinkingStyle: master ? master.thinkingStyle : 'scroll-note',
       thinkingKaiti: master ? Boolean(master.thinkingKaiti) : false,
       brandName: '',
+      greeting: '',
       colors: glazeColorsFor(vId, cleanMode),
     };
   }
@@ -1398,6 +1403,33 @@
       background-color: transparent !important;
     }
 
+    /* Only the native frame paints the desktop canvas. Keep its rounded corners transparent. */
+    html[data-zpt-theme-active="true"]:has([data-desktop-window-frame="true"]),
+    html[data-zpt-theme-active="true"]:has([data-desktop-window-frame="true"]) :is(body,#root) {
+      background: transparent !important;
+    }
+    html[data-zpt-theme-active="true"][data-zpt-sidebar-tone="seamless"] [data-settings-panel-frame="true"] {
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* Match the native visible title and its hidden ResizeObserver measurement. */
+    html[data-zpt-has-greeting] [data-v4-draft-greeting="true"] > span:not([aria-hidden]) {
+      display: none;
+    }
+    html[data-zpt-has-greeting] [data-v4-draft-greeting="true"] > span[aria-hidden="true"] > span {
+      font-size: 0;
+    }
+    html[data-zpt-has-greeting] [data-v4-draft-greeting="true"] > span[aria-hidden="true"] > span::after {
+      content: var(--zpt-greeting);
+      font-size: 1.875rem;
+    }
+    html[data-zpt-has-greeting] [data-v4-draft-greeting="true"]::after {
+      content: var(--zpt-greeting);
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
     /* Outer shell & left sidebar full-coverage adaptation (both Workspace and Settings) */
     html[data-zpt-theme-active="true"]:not([data-zpt-sidebar-tone="seamless"])[data-zpt-canvas-pattern="none"] [data-desktop-window-frame="true"],
     html[data-zpt-theme-active="true"]:not([data-zpt-sidebar-tone="seamless"]):not([data-zpt-canvas-pattern]) [data-desktop-window-frame="true"] {
@@ -1485,23 +1517,35 @@
     html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(small,time,[id^="settings-sidebar-group-"],[class*="text-muted"],[class*="text-remote-foreground-muted"],[class*="text-foreground-subtle"],[class*="text-gray-"],[class*="text-slate-"],[class*="text-zinc-"],[class*="text-neutral-"]) {
       color: var(--zpt-foreground-muted) !important;
     }
-    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is([class*="border-"],hr) {
+    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(.border-t,.border-b,hr) {
       border-color: var(--zpt-border) !important;
     }
-    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) [aria-label*="返回"],
-    html[data-zpt-theme-active="true"] [data-active-section] > aside button.bg-surface {
-      background-color: var(--zpt-card) !important;
-      border: 1px solid var(--zpt-border) !important;
+    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :where([aria-label*="返回"]),
+    html[data-zpt-theme-active="true"] [data-active-section] > aside :where(button.bg-surface) {
+      background-color: transparent !important;
       color: var(--zpt-foreground) !important;
     }
-    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(button,a,[role="button"],[role="treeitem"],[role="listitem"]):hover {
+    html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :where(button,a,[role="button"],[role="treeitem"],[role="listitem"]):hover {
       background-color: var(--zpt-hover) !important;
       color: var(--zpt-foreground) !important;
     }
     html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is([aria-selected="true"],[aria-current="page"],[data-state="active"],[data-active="true"],.active,.selected) {
       background-color: var(--zpt-selected) !important;
       color: var(--zpt-foreground) !important;
-      box-shadow: inset 3px 0 0 var(--zpt-accent) !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    html[data-zpt-theme-active="true"] :is(#sidebar,[data-zpt-shell-sidebar="true"],[data-workspace-sidebar-panel="true"],[data-active-section] > aside) :is(button,a,[role="button"],[role="treeitem"]):not([aria-invalid="true"]),
+    html[data-zpt-theme-active="true"] [data-draft-suggested-prompt] {
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    html[data-zpt-theme-active="true"] [data-draft-suggested-prompt]:not(:disabled):hover {
+      background-color: var(--zpt-hover) !important;
+    }
+    html[data-zpt-theme-active="true"] :is(#sidebar,[data-zpt-shell-sidebar="true"],[data-workspace-sidebar-panel="true"],[data-active-section] > aside,[data-v4-draft-suggested-prompts]) :is(button,a,[role="button"],[role="treeitem"]):focus-visible {
+      outline: 2px solid var(--zpt-accent) !important;
+      outline-offset: -2px;
     }
     html[data-zpt-theme-active="true"] :is([data-zpt-shell-sidebar="true"], [data-workspace-sidebar-panel="true"], #sidebar, [data-active-section] > aside) :is(input,textarea) {
       background-color: var(--zpt-card) !important;
@@ -1887,15 +1931,10 @@
   let shellSidebar = null;
   function mountShellTheme() {
     if (typeof document.querySelectorAll !== 'function') return;
-    if (
-      typeof document.querySelector === 'function' &&
-      shellSidebar &&
-      shellSidebar.isConnected === true &&
-      shellSidebar.getAttribute?.('data-zpt-shell-sidebar') === 'true' &&
-      (shellSidebar.id === 'sidebar' || shellSidebar.getAttribute?.('data-workspace-sidebar-panel') === 'true') &&
-      !document.querySelector('[data-active-section] > aside')
-    ) {
-      return;
+    if (shellSidebar?.isConnected && shellSidebar.getAttribute?.('data-zpt-shell-sidebar') === 'true') {
+      if (shellSidebar.matches?.('[data-active-section] > aside')) return;
+      const workspace = shellSidebar.id === 'sidebar' || shellSidebar.getAttribute?.('data-workspace-sidebar-panel') === 'true';
+      if (workspace && !document.querySelector?.('[data-active-section] > aside')) return;
     }
     const screenW = window.innerWidth || root.clientWidth || 1440;
     const screenH = window.innerHeight || root.clientHeight || 900;
@@ -2041,7 +2080,18 @@
     }
   }
 
+  function applyGreeting(text) {
+    if (text) {
+      root.style.setProperty('--zpt-greeting', JSON.stringify(text));
+      root.setAttribute('data-zpt-has-greeting', 'true');
+    } else {
+      root.style.removeProperty('--zpt-greeting');
+      root.removeAttribute('data-zpt-has-greeting');
+    }
+  }
+
   function applyTheme(p) {
+    applyGreeting(p?.greeting);
     if (!p) {
       const attrsToClear = [
         'data-zpt-theme-active',
@@ -2090,7 +2140,7 @@
       root.style.setProperty('--zpt-foreground-subtlest', p.colors.foreground + '66');
       root.style.setProperty('--zpt-highlight', p.colors.accent + '22');
       root.style.setProperty('--zpt-hover', p.colors.accent + '18');
-      root.style.setProperty('--zpt-selected', p.colors.accent + '28');
+      root.style.setProperty('--zpt-selected', p.colors.accent + '38');
       root.style.setProperty('--zpt-accent-contrast', contrastText(p.colors.accent));
       root.style.setProperty('--zpt-scheme', mode);
       root.style.setProperty('--zpt-art-opacity', INK_LEVELS[inkKey].opacity);
@@ -2221,6 +2271,8 @@
     if (opacityInput) opacityInput.value = String(draft.composerOpacity ?? 92);
     const opacityVal = modal.querySelector('#zpt-composer-opacity-val');
     if (opacityVal) opacityVal.textContent = `${draft.composerOpacity ?? 92}%`;
+    const greetingInput = modal.querySelector('#zpt-greeting');
+    if (greetingInput && document.activeElement !== greetingInput) greetingInput.value = draft.greeting || '';
     const brandInput = modal.querySelector('#zpt-brand-name-input');
     if (brandInput && brandInput.value !== (draft.brandName || '')) brandInput.value = draft.brandName || '';
 
@@ -2278,7 +2330,6 @@
     committed = null;
     draft = null;
     closeModal();
-    applyTheme(null);
   }
 
   function openModal() {
@@ -2396,8 +2447,11 @@
                   </div>
                 </div>
                 <div class="zpt-sub-group">
-                  <span class="zpt-sub-label">书卷字体韵味 & 侧栏自定义名称</span>
+                  <span class="zpt-sub-label">字体与个性化</span>
                   <div class="zpt-chips" style="margin-bottom:6px">${Object.entries(FONTS).map(([id, fn]) => `<button type="button" class="zpt-chip" data-font="${id}" aria-pressed="false">${fn.name}</button>`).join('')}</div>
+                  <label for="zpt-greeting" class="zpt-sub-label">首页欢迎语</label>
+                  <input type="text" id="zpt-greeting" maxlength="40" placeholder="留空使用原版分时问候" style="width:100%;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:8px">
+                  <label for="zpt-brand-name-input" class="zpt-sub-label">侧栏名称</label>
                   <input type="text" id="zpt-brand-name-input" maxlength="40" placeholder="可选：左上角显示自定义品牌名（如：凡人修仙传）" style="width:100%;padding:6px 10px;border-radius:6px;font-size:12px">
                 </div>
               </div>
@@ -2488,7 +2542,7 @@
     modal.querySelectorAll('[data-preset]').forEach((node) =>
       node.addEventListener('click', () =>
         applyUpdate(() => {
-          draft = makePreset(node.dataset.preset);
+          draft = { ...makePreset(node.dataset.preset), greeting: draft.greeting, brandName: draft.brandName };
         })
       )
     );
@@ -2499,7 +2553,7 @@
           const mode = draft.glazeMode || effectiveMode(draft);
           const masterId = node.dataset.glazeMaster;
           const m = GLAZE_MASTER_PRESETS[masterId];
-          if (m) draft = makeGlazeTheme(m.variant, mode, masterId);
+          if (m) draft = { ...makeGlazeTheme(m.variant, mode, masterId), greeting: draft.greeting, brandName: draft.brandName };
         })
       )
     );
@@ -2545,7 +2599,7 @@
                 applyUpdate(() => {
                   const mid = btn.dataset.glazeMaster;
                   const mm = GLAZE_MASTER_PRESETS[mid];
-                  if (mm) draft = makeGlazeTheme(mm.variant, draft.glazeMode || 'dark', mid);
+                  if (mm) draft = { ...makeGlazeTheme(mm.variant, draft.glazeMode || 'dark', mid), greeting: draft.greeting, brandName: draft.brandName };
                 })
               )
             );
@@ -2593,6 +2647,13 @@
         draft.composerOpacity = Number(e.target.value) || 92;
       })
     );
+
+    modal.querySelector('#zpt-greeting')?.addEventListener('input', (event) => {
+      const field = event.target;
+      if (/[<>]/.test(field.value)) field.value = field.value.replace(/[<>]/g, '');
+      draft.greeting = cleanBrandName(field.value);
+      applyGreeting(draft.greeting);
+    });
 
     modal.querySelector('#zpt-brand-name-input')?.addEventListener('input', (e) =>
       applyUpdate(() => {
@@ -2804,8 +2865,9 @@
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
         mountSettingsEntry();
-        mountShellTheme();
-        if (committed?.brandName) syncBrandBadge(committed.brandName);
+        const active = draft || committed;
+        if (active) mountShellTheme();
+        if (active?.brandName) syncBrandBadge(active.brandName);
       }, 350);
     };
     const observer = new MutationObserver(refresh);
